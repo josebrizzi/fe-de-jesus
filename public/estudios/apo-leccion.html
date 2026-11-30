@@ -158,7 +158,7 @@ html.modo-oscuro .fin20{background:var(--panel2);color:var(--texto)}
   <div class="bd" id="shBody"></div>
 </div>
 <div class="toast" id="toast"></div>
-<footer style="text-align:center;opacity:.55;font-size:12px;padding:18px 0 26px">Fe de Jesús · Apocalipsis · v19</footer>
+<footer style="text-align:center;opacity:.55;font-size:12px;padding:18px 0 26px">Fe de Jesús · Apocalipsis · v21</footer>
 
 <script src="data.js"></script>
 <script src="apo-data-a.js"></script>
@@ -409,7 +409,7 @@ function renderDone(){
   const hecho = !!getDone()[L.d];
   document.getElementById("btnDone").textContent = hecho ? "❤️" : "🤍";
   const b = document.getElementById("btnCplt");
-  if(b){ b.classList.toggle("on", hecho); b.textContent = hecho ? "✓ Completado — tocá para reenviarlo" : "✅ Completar y enviar a mi instructor"; }
+  if(b){ b.classList.toggle("on", hecho); b.textContent = hecho ? "📄 Enviar el PDF otra vez" : "📄 Enviar el PDF"; }
 }
 function toggleDone(){
   const o = getDone();
@@ -552,7 +552,7 @@ function htmlDecision(completa){
       '<button id="btnSi" class="' + (deces[L.d] === "si" ? "on-si" : "") + '" onclick="decidir(\'si\')">SÍ</button>' +
       '<button id="btnNo" class="' + (deces[L.d] === "no" ? "on-no" : "") + '" onclick="decidir(\'no\')">NO</button>' +
     '</div>' +
-    '<div class="corrn" style="color:var(--azultx)">📄 Al tocar «Completar y enviar» abajo, el estudio se marca como completado, se arma tu PDF con las respuestas y lo compartís por WhatsApp' + (nombreInstructor() ? " con " + escapeHtml(nombreInstructor()) : " con tu instructor") + '. Recién entonces se abren las respuestas correctas.</div>' +
+    '<div class="corrn" style="color:var(--azultx)">📄 Al tocar «Enviar el PDF» abajo, se arma tu PDF con las respuestas y lo compartís por WhatsApp' + (nombreInstructor() ? " con " + escapeHtml(nombreInstructor()) : " con tu instructor") + '. Recién entonces se abren las respuestas correctas.</div>' +
   '</section>';
 }
 
@@ -604,7 +604,7 @@ function revelarDecision(conScroll){
   const nuevo = frag.firstChild;
   nuevo.classList.add("aparece");
   lockEl.replaceWith(nuevo);
-  toast("🎉 ¡Respondiste todo! Ya podés marcar tu decisión y completar el estudio");
+  toast("🎉 ¡Respondiste todo! Ya podés marcar tu decisión y enviar el PDF");
   if(conScroll) setTimeout(() => { nuevo.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 450);
 }
 
@@ -619,7 +619,7 @@ function actualizarBotonCompleto(){
     b.textContent = "🔒 Respondé todas las preguntas (" + e.hechas + " de " + e.total + ")";
   } else {
     b.disabled = false;
-    b.textContent = "✅ Completar y enviar a mi instructor";
+    b.textContent = "📄 Enviar el PDF";
   }
 }
 
@@ -778,7 +778,7 @@ async function enviarEstudioPdf(datos){
         toast("📤 Estudio enviado" + (insN ? " a " + insN : "") + " ✅");
         return;
       }catch(err){
-        if(err && err.name === "AbortError"){ toast("Envío cancelado — tocá “✓ Completado” cuando quieras"); return; }
+        if(err && err.name === "AbortError"){ toast("Envío cancelado — tocá “📄 Enviar el PDF” cuando quieras"); return; }
         /* el navegador anunció soporte pero falló: sigo al plan B */
       }
     }

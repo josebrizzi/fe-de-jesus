@@ -4,162 +4,337 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#b4d5e6">
-<title>Apocalipsis — Fe de Jesús</title>
+<title>Fe de Jesús</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
   --fondo:#e7e9ec;--panel:#ffffff;--panel2:#f1f3f6;--borde:#e1e5ea;--inputb:#bfc6cf;
   --texto:#1f2429;--texto2:#6b7480;
-  --azul:#414141;--azulsoft:#eceef1;--azultx:#1f2429;
-  --celeste:#b4d5e6;--celesoft:#dcebf4;--celetx:#2e5871;
-  --verde:#279a58;
+  --azul:#414141;--azulh:#2c2c2c;--azulsoft:#eceef1;--azultx:#1f2429;
+  --celeste:#b4d5e6;--celesoft:#dcebf4;--celetx:#2e5871;--ref:#2f6f9e;
+  --verde:#279a58;--verdesoft:#e3f4ea;
+  --rojo:#d85058;--rojosoft:#fcebed;
+  --btnoffbg:#e2e6ea;--btnofftx:#98a1ab;
   --btnfg:#ffffff;
-  --hdrbg:#b4d5e6;--hdrb:rgba(31,36,41,.10)
+  --hdrbg:#b4d5e6;--hdrb:rgba(31,36,41,.10);
+  --toastbg:#414141;--toasttx:#ffffff;
+  --orb1:#fdf6e7;--orb2:#f9eecf;--orbord:#ecd9a8;--orah:#a4762a;--oratx:#6b5317;
+  --linea:#c5ccd4;
+  --sombra:0 8px 24px rgba(31,36,41,.12);
+  --sombracard:0 1px 2px rgba(31,36,41,.05),0 3px 12px rgba(31,36,41,.06)
 }
 html.modo-oscuro{
   --fondo:#101214;--panel:#1a1e23;--panel2:#232830;--borde:#2b313a;--inputb:#4b535e;
   --texto:#e9ecef;--texto2:#9aa3ae;
-  --azul:#b4d5e6;--azulsoft:rgba(180,213,230,.14);--azultx:#cfe3ee;
-  --celeste:#b4d5e6;--celesoft:rgba(180,213,230,.13);--celetx:#bcd9ec;
-  --verde:#34b468;
+  --azul:#b4d5e6;--azulh:#cfe3ee;--azulsoft:rgba(180,213,230,.14);--azultx:#cfe3ee;
+  --celeste:#b4d5e6;--celesoft:rgba(180,213,230,.13);--celetx:#bcd9ec;--ref:#8fc3e8;
+  --verde:#34b468;--verdesoft:rgba(52,180,104,.17);
+  --rojo:#e88087;--rojosoft:rgba(216,80,88,.18);
+  --btnoffbg:#2b313a;--btnofftx:#7c8798;
   --btnfg:#16324a;
-  --hdrbg:#16191d;--hdrb:rgba(255,255,255,.06)
+  --hdrbg:#16191d;--hdrb:rgba(255,255,255,.06);
+  --toastbg:#3a4149;--toasttx:#ffffff;
+  --orb1:#2e2712;--orb2:#3b3117;--orbord:#584a20;--orah:#e3bd63;--oratx:#e6d296;
+  --linea:#3a424b;
+  --sombra:0 8px 24px rgba(0,0,0,.5);
+  --sombracard:0 1px 2px rgba(0,0,0,.3),0 3px 12px rgba(0,0,0,.25)
 }
-body{font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);padding-bottom:40px;transition:background .25s,color .25s}
-.wrap{max-width:600px;margin:0 auto}
-header{position:sticky;top:0;background:var(--hdrbg);box-shadow:0 1px 0 var(--hdrb);z-index:20}
-.hrow{display:flex;align-items:center;gap:9px;padding:9px 14px}
-.avatar{width:36px;height:36px;border-radius:50%;background:#6a1b9a;display:flex;align-items:center;justify-content:center;padding:3px}
-.avatar span{background:var(--panel);width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px}
-.logo{font-weight:700;font-size:18px;line-height:1.15}
-.logo small{display:block;font-weight:400;font-size:11.5px;color:var(--texto)}
-.tema{background:rgba(255,255,255,.75);border:none;border-radius:50%;width:32px;height:32px;font-size:15px;cursor:pointer;margin-left:auto}
-html.modo-oscuro .tema{background:var(--panel2)}
-.pill{background:var(--panel);border:none;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--texto);box-shadow:0 1px 3px rgba(31,36,41,.15)}
-.stories{display:flex;gap:11px;overflow-x:auto;padding:12px 14px 2px;scrollbar-width:none}
-.stories::-webkit-scrollbar{display:none}
-.st{flex:0 0 auto;text-align:center;cursor:pointer}
-.ring{width:52px;height:52px;border-radius:50%;padding:3px;background:#6a1b9a}
-.ring.done{background:var(--verde)}
-.ring span{width:100%;height:100%;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:22px}
-.st small{display:block;font-size:10.5px;color:var(--texto2);margin-top:4px}
-.hero{position:relative;margin:12px 14px 6px;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(31,36,41,.18);display:flex;align-items:flex-end;min-height:200px}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero .velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(58,16,92,.30) 0%,rgba(106,27,154,.50) 40%,rgba(110,18,40,.86) 100%)}
-.hero .in{position:relative;padding:15px 17px;color:#fff;width:100%}
-.hero .kicker{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1.6px;background:rgba(65,65,65,.55);border-radius:999px;padding:4px 11px;margin-bottom:7px}
-.hero h1{font-size:21px;font-weight:700;line-height:1.25;text-shadow:0 1px 10px rgba(0,0,0,.4)}
-.hero p{opacity:.95;margin-top:4px;font-size:12.5px;line-height:1.45;text-shadow:0 1px 8px rgba(0,0,0,.45)}
-.bar{height:5px;background:rgba(255,255,255,.32);border-radius:4px;margin-top:10px;overflow:hidden}
-.bar i{display:block;height:100%;background:#ffd76e;border-radius:4px;transition:width .4s}
-.btn{display:inline-block;margin-top:10px;background:#fff;color:#8e1f2d;border:none;border-radius:999px;padding:10px 22px;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(16,28,40,.35)}
-.btn:active{transform:scale(.97)}
-.sec{padding:0 14px}
-.sec h2{font-size:11.5px;color:var(--texto2);margin:17px 4px 8px;text-transform:uppercase;letter-spacing:1px;font-weight:700}
-.card{display:flex;gap:10px;align-items:center;background:var(--panel);border:none;border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;text-decoration:none;color:var(--texto);box-shadow:0 1px 2px rgba(31,36,41,.05),0 3px 12px rgba(31,36,41,.06)}
-.card:active{transform:scale(.98)}
-.thumb{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:23px;flex:0 0 auto}
-.tx{flex:1;min-width:0}
-.d{display:inline-block;background:#414141;color:#fff;border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:700;letter-spacing:.6px}
-html.modo-oscuro .d{background:#6a1b9a;color:#fff}
-.card h3{font-size:14.5px;line-height:1.3;margin-top:3px;font-weight:700}
-.stx{font-size:12px;margin-top:2px;color:var(--texto2)}
-.ok{color:var(--verde);font-weight:700}
-.he{font-size:17px}
-footer{text-align:center;color:var(--texto2);font-size:11.5px;padding:24px}
-.conectado{background:var(--celesoft);border:none;border-left:4px solid var(--celeste);border-radius:12px;padding:10px 13px;margin:12px 14px 0;font-size:14.5px;line-height:1.5;color:var(--texto)}
-.btnInvitar{display:block;background:var(--azul);color:var(--btnfg);border:none;border-radius:14px;padding:13px 16px;margin:0 0 4px;text-align:center;font-weight:700;font-size:14.5px;text-decoration:none;line-height:1.45;box-shadow:0 3px 10px rgba(31,36,41,.18)}
-.btnInvitar:active{transform:scale(.98)}
-.btnInvitar small{display:block;font-weight:400;color:var(--btnfg);opacity:.78;font-size:12px;margin-top:3px}
-.card.asig{border-left:4px solid var(--celeste);background:var(--celesoft)}
-html.modo-oscuro .card.asig{background:rgba(180,213,230,.10)}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:#414141;color:#fff;border-radius:999px;padding:10px 18px;font-size:14.5px;opacity:0;transition:.3s;z-index:60;pointer-events:none;max-width:88vw;text-align:center}
-html.modo-oscuro .toast{background:#3a4149}
-.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}</style>
+body{font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);padding-bottom:90px;transition:background .25s,color .25s}
+header{position:sticky;top:0;background:var(--hdrbg);box-shadow:0 1px 0 var(--hdrb);z-index:20;display:flex;align-items:center;gap:10px;padding:9px 12px}
+header button{background:none;border:none;font-size:21px;cursor:pointer;color:var(--texto)}
+header .t{flex:1;font-weight:700;font-size:17px}
+#btnTema{font-size:18px}
+#btnDone{font-size:23px}
+.wrap{max-width:620px;margin:0 auto;padding:0 12px}
+.hero{margin:12px 0;border-radius:18px;color:#fff;padding:22px 18px 20px;box-shadow:var(--sombra);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 88% -10%,rgba(255,255,255,.25),transparent 55%);pointer-events:none}
+.hero .dia{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.6px;background:rgba(255,255,255,.22);border-radius:999px;padding:4px 12px;margin-bottom:7px}
+.hero .em{font-size:42px;margin:3px 0;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+.hero h1{font-size:24px;font-weight:700;line-height:1.22}
+.card{background:var(--panel);border:none;border-radius:16px;padding:15px 14px;margin:11px 0;box-shadow:var(--sombracard)}
+.card h2{font-size:20px;margin-bottom:10px}
+.intro{font-size:20px;line-height:1.7;color:var(--texto2)}
+.preg{position:relative;padding-left:40px;margin:18px 0}
+.preg.aparece{animation:aparece .5s ease}
+.preg::before{content:"";position:absolute;left:12px;top:34px;bottom:-12px;width:2px;border-radius:2px;background:var(--linea)}
+.card>.preg:last-child::before{display:none}
+@keyframes aparece{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.lockrow{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1.5px dashed var(--inputb);border-radius:12px;padding:11px 13px;margin:16px 0;color:var(--texto2);font-size:14.5px;font-weight:600}
+.pnum{position:absolute;left:0;top:0;display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--celeste);color:#16324a;border:2px solid var(--panel);font-size:13px;font-weight:700;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(31,36,41,.25)}
+.pq{font-size:20px;font-weight:700;display:inline;vertical-align:middle}
+.chips{margin:9px 0;display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--celesoft);color:var(--celetx);border:none;border-radius:999px;padding:6px 13px;font-size:16px;font-weight:700;cursor:pointer}
+.chip:active{filter:brightness(.93)}
+.respTa{width:100%;box-sizing:border-box;min-height:66px;padding:11px 13px;border:1.5px solid var(--inputb);border-radius:12px;font-size:17px;font-family:inherit;line-height:1.5;resize:vertical;background:var(--panel2);color:var(--texto)}
+.respTa:focus{outline:none;border-color:var(--ref);background:var(--panel)}
+.respLbl{font-size:16px;font-weight:700;color:var(--texto);margin-top:11px;display:block}
+.motiva{font-size:14px;color:var(--verde);font-weight:600;margin-top:5px;display:none}
+.motiva.on{display:block}
+.quiz{margin-top:11px;display:flex;flex-direction:column;gap:8px}
+.opt{width:100%;text-align:left;background:var(--panel);border:1.5px solid var(--inputb);border-radius:12px;padding:11px 12px;font-size:17px;font-family:inherit;line-height:1.45;cursor:pointer;color:var(--texto);display:flex;gap:10px;align-items:flex-start;transition:background .15s,border-color .15s}
+.opt .letra{flex:none;width:26px;height:26px;border-radius:50%;background:var(--panel2);color:var(--texto2);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.opt:active{background:var(--celesoft)}
+.opt.ok{background:var(--verdesoft);border-color:var(--verde)}
+.opt.ok .letra{background:var(--verde);color:#fff}
+.opt.mal{animation:treme .45s;border-color:var(--rojo);background:var(--rojosoft)}
+.opt.sel{border-color:var(--azul);background:var(--azulsoft)}
+.opt.sel .letra{background:var(--azul);color:var(--btnfg)}
+.opt.err{border-color:var(--rojo);background:var(--rojosoft)}
+.opt.err .letra{background:var(--rojo);color:#fff}
+.opt.nolsb .letra{background:var(--panel2);font-size:15px}
+.nolsb.sel{border-color:var(--azul);background:var(--azulsoft)}
+.opt:disabled{cursor:default}
+@keyframes treme{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hint{font-size:14px;color:var(--rojo);font-weight:600;margin-top:2px;display:none}
+.hint.on{display:block}
+.score{background:var(--celesoft);border:none;border-radius:14px;padding:14px;margin:12px 0;font-weight:700;font-size:17px;text-align:center;display:none}
+.score.on{display:block}
+.ensenanza{display:none;margin-top:12px;border-top:1px dashed var(--inputb);padding-top:12px}
+.ensenanza.on{display:block;animation:abre .6s ease}
+@keyframes abre{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.des{font-size:20px;line-height:1.72;color:var(--texto)}
+a.ref{color:var(--ref);text-decoration:none;font-weight:600;cursor:pointer;border-bottom:1px dotted var(--ref)}
+ul.lis{list-style:none;margin-top:6px}
+ul.lis li{padding:8px 0;border-bottom:1px solid var(--borde);font-size:20px;line-height:1.6}
+ul.lis li:last-child{border:none}
+ul.lis li span{font-size:16px !important}
+.colwrap{display:flex;gap:10px;flex-wrap:wrap}
+.colwrap>div{flex:1;min-width:140px}
+.colwrap h4{font-size:17px;margin-bottom:5px;color:var(--texto2)}
+.dec{background:var(--panel);border:2px solid var(--celeste);border-radius:16px;padding:16px 14px;margin:12px 0;box-shadow:var(--sombracard)}
+.dec.bloqueada{border-style:dashed;border-color:var(--inputb);box-shadow:none}
+.dec h2{font-size:20px}
+.dec p{font-size:20px;line-height:1.6;margin:9px 0;font-weight:600}
+.dec label{display:block;font-weight:700;font-size:15px;color:var(--texto2);margin:11px 0 4px}
+.dec input{width:100%;box-sizing:border-box;padding:11px 15px;border:1.5px solid var(--inputb);border-radius:999px;font-size:17px;font-family:inherit;color:var(--texto);background:var(--panel2)}
+.dec input:focus{outline:none;border-color:var(--ref)}
+.dbtns{display:flex;gap:9px;margin-top:13px}
+.dbtns button{flex:1;border:2px solid var(--inputb);background:var(--panel);border-radius:999px;padding:11px;font-size:19px;font-weight:700;cursor:pointer;color:var(--texto2)}
+.dbtns button.on-si{background:var(--verde);border-color:var(--verde);color:#fff}
+.dbtns button.on-no{background:#8a94a3;border-color:#8a94a3;color:#fff}
+.cplt{width:100%;border:none;border-radius:999px;padding:14px;font-size:19px;font-weight:700;cursor:pointer;background:var(--azul);color:var(--btnfg);margin:8px 0;box-shadow:0 4px 12px rgba(31,36,41,.25)}
+.cplt.on{background:var(--verde);color:#fff;box-shadow:0 4px 12px rgba(39,154,88,.30)}
+.cplt:disabled{background:var(--btnoffbg);color:var(--btnofftx);cursor:not-allowed;box-shadow:none}
+.fin20{background:#414141;color:#fff;border-radius:16px;padding:20px;text-align:center;margin:12px 0;font-size:17px;font-weight:700;box-shadow:var(--sombra)}
+html.modo-oscuro .fin20{background:var(--panel2);color:var(--texto)}
+.oracion{background:linear-gradient(135deg,var(--orb1),var(--orb2));border:1px solid var(--orbord);border-left:4px solid var(--orah)}
+.oracion h2{color:var(--orah);font-size:20px}
+.oracion .pedir{font-size:19px;line-height:1.7;color:var(--oratx);font-style:italic;margin:8px 0}
+#overlay{position:fixed;inset:0;background:rgba(13,20,28,.45);opacity:0;pointer-events:none;transition:.25s;z-index:50}
+#overlay.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:75vh;background:var(--panel);border-radius:22px 22px 0 0;transform:translateY(100%);transition:.3s;z-index:51;display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(13,20,28,.25)}
+#sheet.on{transform:translateY(0)}
+#sheet .hd{padding:9px 18px 5px;text-align:center}
+#sheet .hd i{display:block;width:40px;height:4px;border-radius:2px;background:var(--inputb);margin:0 auto}
+#sheet h3{font-size:26px;text-align:center;margin:5px 0 2px;color:var(--texto)}
+#sheet .vv{font-size:16px;text-align:center;color:var(--texto2);margin-bottom:8px}
+#sheet .bd{overflow-y:auto;padding:4px 20px 26px;font-size:25px;line-height:1.8;color:var(--texto)}
+#sheet .bd p{margin-bottom:12px}
+#sheet sup{color:var(--ref);font-weight:700;font-size:18px;margin-right:4px}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--toastbg);color:var(--toasttx);border-radius:999px;padding:10px 20px;font-size:17px;opacity:0;transition:.3s;z-index:60;pointer-events:none;box-shadow:0 8px 24px rgba(13,20,28,.3)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.conectado{background:var(--celesoft);border:none;border-left:4px solid var(--celeste);border-radius:12px;padding:11px 13px;margin:0 0 11px;font-size:14.5px;line-height:1.5;color:var(--texto)}
+.invitar{display:block;text-align:center;margin:4px 0 22px;color:var(--ref);font-weight:600;font-size:14.5px;text-decoration:none}
+.invitar:active{opacity:.7}</style>
 <script>try{if(localStorage.getItem("fej_tema")==="oscuro")document.documentElement.classList.add("modo-oscuro")}catch(e){}</script>
 </head>
 <body>
-<div class="wrap">
 
-  <header>
-    <div class="hrow">
-      <div class="avatar" style="background:linear-gradient(135deg,#6a1b9a,#b71c1c)"><span>🔥</span></div>
-      <div class="logo">Apocalipsis<small>Estudio profético · 18 lecciones</small></div>
-      <button class="tema" id="btnTema" title="Modo claro / oscuro">🌙</button>
-      <div class="pill" id="pill">0/18</div>
-    </div>
-  </header>
+<header>
+  <button onclick="location.href='index.html'">←</button>
+  <div class="t" id="hdTitle"></div>
+  <button id="btnResumen" title="Resumen del estudio">📋</button>
+  <button id="btnTema" title="Modo claro / oscuro">🌙</button>
+  <button id="btnDone">🤍</button>
+</header>
 
-  <div class="stories" id="stories"></div>
+<div class="wrap" id="app"></div>
 
-  <div class="hero">
-    <img src="hero.jpg" alt="Biblia abierta con la luz de la mañana">
-    <div class="velo"></div>
-    <div class="in">
-      <div class="kicker">ESTUDIO PROFÉTICO · 18 LECCIONES</div>
-      <h1>La revelación de Jesús</h1>
-      <p>Recorré los 22 capítulos del libro en 18 lecciones: de las siete iglesias a la Tierra Nueva.</p>
-      <div class="bar"><i id="barra" style="width:0%"></i></div>
-      <button class="btn" id="btnContinuar">▶ Comenzar</button>
-    </div>
-  </div>
-
-  <div class="sec">
-    <h2>Índice del estudio</h2>
-    <div id="lista"></div>
-  </div>
-
-  <div class="sec">
-    <h2>Otros cursos</h2>
-    <a class="card" href="index.html">
-      <div class="thumb" style="background:linear-gradient(135deg,#2d7fc1,#1b5690)">📖</div>
-      <div class="tx">
-        <div class="d">CURSO FE DE JESÚS</div>
-        <h3>Volver a los 20 estudios de la Fe de Jesús</h3>
-        <div class="stx" id="fejStx">De la Biblia al bautismo, un estudio por día</div>
-      </div>
-      <div class="he">▶</div>
-    </a>
-  </div>
-
-  <div class="toast" id="toast"></div>
-  <footer>Fe de Jesús · Apocalipsis · v19</footer>
+<div id="overlay" onclick="cerrarSheet()"></div>
+<div id="sheet">
+  <div class="hd"><i></i></div>
+  <h3 id="shRef"></h3>
+  <div class="vv" id="shVer"></div>
+  <div class="bd" id="shBody"></div>
 </div>
+<div class="toast" id="toast"></div>
+<footer style="text-align:center;opacity:.55;font-size:12px;padding:18px 0 26px">Fe de Jesús · v21</footer>
 
 <script src="data.js"></script>
-<script src="apo-data-a.js"></script>
-<script src="apo-data-b.js"></script>
-<script src="apo-data-c.js"></script>
-<script src="apo-data-d.js"></script>
-<script src="apo-data-e.js"></script>
-<script src="apo-data-f.js"></script>
+<script src="data-a.js"></script>
+<script src="data-b.js"></script>
+<script src="data-c.js"></script>
+<script src="data-d.js"></script>
+<script src="quiz-a.js"></script>
+<script src="quiz-b.js"></script>
+<script src="resumen.js"></script>
 <script src="resumenes.js"></script>
+<script src="pdf.js"></script>
 
 <script>
-const done = () => JSON.parse(localStorage.getItem("fejapo_done") || "{}");
+let API_BASE = null, BIBLE_VERSION = "RVR1960", apiOK = false;
+var TELEFONO_INSTRUCTOR = "5491128945261"; /* número principal (José) */
 
-function escHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-
-/* ===== v19 — MODALIDAD IDA Y VUELTA (candado suave) =====
-   El instructor envía una lección por vez con su enlace (?l=N&a=&n=&i=); al
-   abrirlo, apo-leccion.html guarda en este dispositivo cuál es la lección
-   asignada. Acá las lecciones posteriores se muestran con candado y un aviso;
-   las anteriores (ya estudiadas) siguen abiertas. Sin lección asignada todo
-   queda libre, como siempre. */
-const getAsig = () => { try{ return JSON.parse(localStorage.getItem("fejapo_asignada") || "null"); }catch(e){ return null; } };
-function toast(m){
-  const t = document.getElementById("toast");
-  if(!t) return;
-  t.textContent = m;
-  t.classList.add("on");
-  setTimeout(() => t.classList.remove("on"), 3200);
+/* ===== ENLACE DE INSTRUCTOR =====
+   Si la app se abrió con un enlace personalizado (?i=tel&n=nombre&a=alumno),
+   toda consulta/respuesta va al WhatsApp del instructor conectado.
+   Si el alumno comparte su propio enlace (generado en instructor.html),
+   la nueva persona queda conectada al teléfono del que compartió. */
+function telDestino(){
+  if(typeof window.fejTelDestino === "function") return window.fejTelDestino();
+  return TELEFONO_INSTRUCTOR;
 }
-function puedeAbrir(n){
-  const asig = getAsig();
-  if(asig && n > asig.l){
-    toast("🔒 La lección " + n + " te la envía tu instructor cuando termines la lección " + asig.l);
-    return false;
+function nombreInstructor(){
+  const c = (typeof window.fejCfg === "function") ? window.fejCfg() : null;
+  return (c && c.nombre) ? c.nombre : "";
+}
+/* ===== ESTUDIO LIBRE (v7 — un solo modo para todos) =====
+   Las preguntas se responden SIN mostrar si son correctas, en cualquier orden
+   y sin candados (ni entre preguntas ni entre días). Si el alumno no sabe una,
+   marca "No lo sé — quiero que mi instructor me lo explique". Al completar el
+   estudio la app GENERA UN PDF con las respuestas y lo comparte por WhatsApp
+   con el instructor conectado (o con el número principal si no hay enlace);
+   sin respuestas sueltas en el chat: todo va dentro del PDF. Recién después
+   de enviar se abren la enseñanza y las respuestas correctas de ese día. */
+
+async function discover(){
+  if(API_BASE !== null) return;
+  const bases = ["", "/fe-de-jesus", "..", "/biblia"];
+  for(const b of bases){
+    try{
+      const r = await fetch(b + "/api/versions");
+      if(!r.ok) continue;
+      const vs = await r.json();
+      API_BASE = b;
+      BIBLE_VERSION = vs.find(v => /rvr.*196|1960/i.test(v)) || vs.find(v => /rvr/i.test(v)) || vs[0];
+      apiOK = true;
+      return;
+    }catch(e){}
   }
-  return true;
+  API_BASE = "";
+}
+
+const LIBROS = [
+["Génesis","Gén","Gn","Gen",1],["Éxodo","Exodo","Éxo","Exo",2],["Levítico","Lev",3],["Números","Núm","Nm","Num",4],
+["Deuteronomio","Deut","Dt",5],["Josué","Jos",6],["Jueces","Jue",7],["Rut","Rt",8],
+["1 Samuel","1 Sam",9],["2 Samuel","2 Sam",10],["1 Reyes","1 Rey",11],["2 Reyes","2 Rey",12],
+["1 Crónicas","1 Crón","1 Cro",13],["2 Crónicas","2 Crón","2 Cro",14],["Esdras","Esd",15],["Nehemías","Neh",16],
+["Ester","Est",17],["Job",18],["Salmos","Salmo","Sal",19],["Proverbios","Prov",20],
+["Eclesiastés","Ecl",21],["Cantares","Cant",22],["Isaías","Isa","Is",23],["Jeremías","Jer",24],
+["Lamentaciones","Lam",25],["Ezequiel","Eze",26],["Daniel","Dan",27],["Oseas","Os",28],
+["Joel",29],["Amós","Am",30],["Obadías","Obad",31],["Jonás","Jon",32],["Miqueas","Miq",33],
+["Nahúm","Nah",34],["Habacuc","Hab",35],["Sofonías","Sof",36],["Hageo","Hag",37],
+["Zacarías","Zac",38],["Malaquías","Mal",39],["Mateo","Mt",40],["Marcos","Mr","Mar",41],
+["Lucas","Lc","Luc",42],["Juan","Jn",43],["Hechos","Hch","Hech",44],["Romanos","Rom","Ro",45],
+["1 Corintios","1 Cor",46],["2 Corintios","2 Cor",47],["Gálatas","Gál","Gal",48],["Efesios","Efes","Ef",49],
+["Filipenses","Filip","Fil",50],["Colosenses","Colos","Col",51],["1 Tesalonicenses","1 Tes",52],
+["2 Tesalonicenses","2 Tes",53],["1 Timoteo","1 Tim",54],["2 Timoteo","2 Tim",55],["Tito","Tit",56],
+["Filemón","Filem",57],["Hebreos","Heb",58],["Santiago","Stg","Sant",59],["1 Pedro","1 Ped",60],
+["2 Pedro","2 Ped",61],["1 Juan","1 Jn",62],["2 Juan","2 Jn",63],["3 Juan","3 Jn",64],
+["Judas","Jud",65],["Apocalipsis","Apoc","Ap",66]
+];
+
+function norm(s){ return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); }
+const reLibros = LIBROS.flatMap(g => g.slice(0,-1)).sort((a,b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|");
+const V = "(\\d{1,3}(?:\\s?[-–—]\\s?\\d{1,3}(?::\\d{1,3})?)?(?:\\s?,\\s?\\d{1,3}(?:\\s?[-–—]\\s?\\d{1,3})?)*)";
+const REF_RE = new RegExp("(?<![\\p{L}\\p{N}])((?:" + reLibros + ")\\.?\\s?\\d{1,3}(?::\\s?" + V + ")?)", "gu");
+const REF_ONE = new RegExp("^(" + reLibros + ")\\.?\\s?(\\d{1,3})(?::\\s?" + V + ")?$","u");
+
+function numeroLibro(nombre){
+  const n = norm(nombre.replace(/\.$/,""));
+  const g = LIBROS.find(g => g.slice(0,-1).some(a => norm(a) === n));
+  return g ? g[g.length-1] : null;
+}
+function escapeHtml(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function linkRefs(texto){ return escapeHtml(texto).replace(REF_RE, (m, ref) => '<a class="ref" data-r="' + ref + '">' + ref + '</a>'); }
+function chips(refs){
+  const partes = refs.split(";").map(s => s.trim()).filter(Boolean);
+  let libroPrev = "";
+  return partes.map(p => {
+    const m = p.match(/^([A-Za-zÁÉÍÓÚÜÑáéíóúüñ][^\d]*?)\.?\s?\d/);
+    if(m && numeroLibro(m[1])) libroPrev = m[1].replace(/\.$/,"");
+    else if(libroPrev) p = libroPrev + " " + p;
+    return p;
+  });
+}
+
+function parseOne(ref){
+  const m = ref.replace(/\s+/g," ").match(REF_ONE);
+  if(!m) return null;
+  const b = numeroLibro(m[1]);
+  if(!b) return null;
+  return { b, c: +m[2], versos: m[3] || null };
+}
+
+async function fetchCap(b, c){
+  const r = await fetch(API_BASE + "/api/verses?version=" + encodeURIComponent(BIBLE_VERSION) + "&book=" + b + "&chapter=" + c);
+  if(!r.ok) throw 0;
+  return r.json();
+}
+
+async function openRef(ref){
+  const p = parseOne(ref);
+  if(!p){ return; }
+  document.getElementById("shRef").textContent = ref;
+  document.getElementById("shVer").textContent = "Cargando…";
+  document.getElementById("shBody").innerHTML = "";
+  abrirSheet();
+  try{
+    await discover();
+    let caps = [p.c];
+    let rango = null;
+    if(p.versos){
+      const rm = p.versos.match(/^(\d+)\s?[-–—]\s?(\d{1,3})(?::(\d{1,3}))?$/);
+      if(rm && rm[2]){
+        if(rm[3] !== undefined){ caps = [+p.c, +rm[2]]; rango = { de:+rm[1], hasta:+rm[3], capFin:+rm[2] }; }
+        else rango = { de:+p.versos.match(/^\d+/)[0], hasta:+rm[2], capFin:+p.c };
+      } else if(p.versos.includes(",")){
+        rango = { lista: p.versos.split(",").map(s=>+s.trim()) };
+      } else if(/^\d+$/.test(p.versos.trim())){
+        rango = { lista: [ +p.versos.trim() ] };
+      }
+    }
+    const datos = await Promise.all(caps.map(c => fetchCap(p.b, c)));
+    let html = "";
+    const pintar = (versos, capN) => {
+      let sel = versos;
+      if(rango){
+        if(rango.lista) sel = versos.filter(v => rango.lista.includes(+v.verse));
+        else sel = versos.filter(v => +v.verse >= rango.de && +v.verse <= (capN === rango.capFin ? rango.hasta : 999));
+      }
+      sel.forEach(v => { html += '<p><sup>' + v.verse + '</sup>' + escapeHtml(v.text) + '</p>'; });
+    };
+    caps.forEach((c,i) => pintar(datos[i], c));
+    document.getElementById("shVer").textContent = BIBLE_VERSION + (apiOK ? "" : " · modo sin conexión");
+    document.getElementById("shBody").innerHTML = html || "<p>No se encontraron los versículos.</p>";
+  }catch(e){
+    document.getElementById("shVer").textContent = "";
+    document.getElementById("shBody").innerHTML = '<p style="color:var(--texto2)">No se pudo cargar el texto bíblico. Verificá la conexión con la API de la Biblia.</p><p><a class="ref" style="pointer-events:none">' + ref + '</a></p>';
+  }
+}
+
+function abrirSheet(){
+  document.getElementById("sheet").classList.add("on");
+  document.getElementById("overlay").classList.add("on");
+}
+function cerrarSheet(){
+  document.getElementById("sheet").classList.remove("on");
+  document.getElementById("overlay").classList.remove("on");
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("a.ref");
+  if(a) openRef(a.dataset.r);
+});
+
+const getDone = () => JSON.parse(localStorage.getItem("fej_done") || "{}");
+const setDone = o => localStorage.setItem("fej_done", JSON.stringify(o));
+const getDecs = () => JSON.parse(localStorage.getItem("fej_dec") || "{}");
+const setDecs = o => localStorage.setItem("fej_dec", JSON.stringify(o));
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  setTimeout(() => t.classList.remove("on"), 2600);
 }
 
 /* ===== MODO CLARO / OSCURO ===== */
@@ -177,73 +352,511 @@ function toggleTema(){
 document.getElementById("btnTema").onclick = toggleTema;
 aplicarIconoTema();
 
-function render(){
-  const total = LECCIONES_APO.length; /* 18 */
-  const doneMap = done();
-  const nDone = Object.keys(doneMap).length;
+const params = new URLSearchParams(location.search);
+const dia = +params.get("dia") || 1;
+const L = LECCIONES.find(x => x.d === dia) || LECCIONES[0];
 
-  document.getElementById("pill").textContent = nDone + "/" + total;
-  document.getElementById("barra").style.width = (nDone / total * 100) + "%";
-  document.getElementById("btnContinuar").textContent = nDone ? "▶ Continuar" : "▶ Comenzar";
-  const asig = getAsig();
-  document.getElementById("btnContinuar").onclick = () => {
-    let prox = (LECCIONES_APO.find(l => !doneMap[l.d]) || LECCIONES_APO[0]).d;
-    if(asig && !doneMap[asig.l]) prox = asig.l;
-    if(asig && prox > asig.l){
-      toast("✓ Ya enviaste la lección " + asig.l + " — esperá que tu instructor te envíe la " + (asig.l + 1));
-      return;
-    }
-    location.href = "apo-leccion.html?l=" + prox;
-  };
+/* v20 — modalidad ida y vuelta: si la página se abrió con un enlace del
+   instructor (?a= o ?i=), este estudio queda registrado como "asignado" en
+   este dispositivo (clave "fej_asignada", dividida de la de Apocalipsis).
+   La portada (index.html) usa ese dato como candado suave. */
+(function(){
+  try{
+    const alu = (params.get("a") || "").trim();
+    const ins = (params.get("i") || "").replace(/\D/g,"");
+    if(!alu && ins.length < 8) return;
+    const actual = JSON.parse(localStorage.getItem("fej_asignada") || "null");
+    if(actual && actual.l > dia) return; /* nunca retrocede: un reenvío viejo no bloquea el actual */
+    localStorage.setItem("fej_asignada", JSON.stringify({ l: dia, a: alu, n: (params.get("n") || "").trim(), ts: new Date().toLocaleString("es-AR") }));
+  }catch(e){}
+})();
 
-  document.getElementById("stories").innerHTML = LECCIONES_APO.map(l => {
-    const cerrada = asig && l.d > asig.l;
-    return `<div class="st" onclick="if(puedeAbrir(${l.d})) location.href='apo-leccion.html?l=${l.d}'">
-       <div class="ring ${doneMap[l.d] ? "done" : ""}" style="background:linear-gradient(135deg,#8e24aa,#c62828)"><span>${l.e}</span></div>
-       <small>L ${l.d}${cerrada ? " 🔒" : ""}</small>
-     </div>`;
-  }).join("");
+/* v18: botón 📋 del encabezado — abre el resumen de este estudio */
+document.getElementById("btnResumen").onclick = function(){
+  if(typeof window.fejAbrirResumenes === "function") window.fejAbrirResumenes("fej", L.d);
+};
 
-  let banner = "";
-  if(asig){
-    const La = LECCIONES_APO.find(x => x.d === asig.l);
-    if(La){
-      const enviada = doneMap[La.d];
-      banner = `<a class="card asig" href="apo-leccion.html?l=${La.d}">
-        <div class="thumb" style="background:${La.g}">🎯</div>
-        <div class="tx">
-          <div class="d">TU ESTUDIO DE HOY</div>
-          <h3>${escHtml(La.t)}</h3>
-          <div class="stx ${enviada ? "ok" : ""}">${enviada ? "✓ Enviado — esperando la corrección de tu instructor" : "Es la lección que te asignó tu instructor"}</div>
-        </div>
-        <div class="he">▶</div>
-      </a>`;
-    }
+/* Estudio libre: sin candados entre días ni entre preguntas. */
+localStorage.setItem("fej_ultimo", L.d);
+document.getElementById("hdTitle").textContent = "Día " + L.d + " de 20";
+document.title = "Día " + L.d + " — " + L.t;
+document.getElementById("btnDone").onclick = function(){
+  if(!getDone()[L.d]){
+    const e = estadoRespuestas();
+    if(e.hechas < e.total){ toast("📖 Respondé todas las preguntas para completar el estudio"); return; }
+  }
+  toggleDone();
+};
+
+const getResp = () => JSON.parse(localStorage.getItem("fej_resp_" + L.d) || "{}");
+const saveResp = o => localStorage.setItem("fej_resp_" + L.d, JSON.stringify(o));
+
+/* ESTADO DEL QUIZ (multiple choice) del día: { "3": {sel:"texto", ok:true, first:true, tries:1} } */
+const getQuiz = () => JSON.parse(localStorage.getItem("fej_quiz_" + L.d) || "{}");
+const saveQuiz = o => localStorage.setItem("fej_quiz_" + L.d, JSON.stringify(o));
+let quizEstado = getQuiz();
+function guardarQuiz(){ saveQuiz(quizEstado); }
+
+function renderDone(){
+  const hecho = !!getDone()[L.d];
+  document.getElementById("btnDone").textContent = hecho ? "❤️" : "🤍";
+  const b = document.getElementById("btnCplt");
+  if(b){ b.classList.toggle("on", hecho); b.textContent = hecho ? "📄 Enviar el PDF otra vez" : "📄 Enviar el PDF"; }
+}
+function toggleDone(){
+  const o = getDone();
+  const yaEstaba = !!o[L.d];
+  if(yaEstaba){ delete o[L.d]; toast("Estudio desmarcado"); }
+  else {
+    o[L.d] = 1;
+    calcularCorreccion();
+    toast("❤️ ¡Estudio " + L.d + " completado!");
+    if(typeof window.fejRespaldo === "function") window.fejRespaldo();
+  }
+  setDone(o);
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+}
+
+function card(innerHTML, extraClass){ return '<section class="card ' + (extraClass||"") + '">' + innerHTML + '</section>'; }
+function listaHTML(items){
+  return '<ul class="lis">' + items.map(it => '<li>' + linkRefs(it.x) + (it.r ? ' <span style="color:var(--texto2);font-size:12px">(' + it.r + ')</span>' : "") + '</li>').join("") + '</ul>';
+}
+function extrasHTML(efs){
+  if(!efs) return "";
+  return efs.map(e => card(
+    '<h2>' + e.tt + '</h2>' +
+    (e.parrafo ? '<div class="des">' + linkRefs(e.parrafo) + '</div>' : "") +
+    (e.columnas ? '<div class="colwrap">' + e.columnas.map(col => '<div><h4>' + col.ct + '</h4>' + listaHTML(col.items) + '</div>').join("") + '</div>' : "") +
+    (e.lista ? listaHTML(e.lista) : "") +
+    (e.nota ? '<div class="des" style="margin-top:10px;font-size:16px;color:var(--texto2)">' + linkRefs(e.nota) + '</div>' : "")
+  )).join("");
+}
+
+/* Mezcla las opciones al azar (Fisher-Yates). La correcta (posición 0 en quiz-*.js) viaja por su texto. */
+function mezclar(arr){
+  const a = arr.map(x => x);
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+/* ===== ESTADO DE RESPUESTAS Y SECUENCIA ===== */
+function ordenPreguntas(){
+  const out = [];
+  (L.temas || []).forEach(t => t.ps.forEach(p => out.push(p)));
+  return out;
+}
+function respondida(p, misResp){
+  const clave = L.d + ":" + p.n;
+  if(window.QUIZ && window.QUIZ[clave]){
+    const st = quizEstado[p.n];
+    return !!(st && st.sel);
+  }
+  return !!(misResp[p.n] && misResp[p.n].trim());
+}
+function estadoRespuestas(){
+  const misResp = getResp();
+  let total = 0, hechas = 0;
+  ordenPreguntas().forEach(p => {
+    total++;
+    if(respondida(p, misResp)) hechas++;
+  });
+  return { total: total, hechas: hechas };
+}
+
+/* ===== CONSTRUCTORES DE BLOQUES ===== */
+function htmlPregunta(p, misResp){
+  const clave = L.d + ":" + p.n;
+  const ops = (window.QUIZ && window.QUIZ[clave]) || null;
+  const st = quizEstado[p.n];
+  const hecho = !!getDone()[L.d];   /* día completado: vista de revisión */
+
+  let cuerpo = "";
+  if(ops){
+    const lista = mezclar(ops);
+    const LETRAS = ["A","B","C","D"];
+    const correcta = ops[0];
+    const botones = lista.map((o,i) => {
+      let cls = "opt";
+      if(hecho){
+        if(o === correcta) cls += " ok";
+        else if(st && !st.nols && st.sel === o) cls += " err";
+      } else if(st && st.sel === o) cls += " sel";
+      const dis = hecho ? " disabled" : "";
+      return '<button type="button" class="' + cls + '"' + dis + ' data-t="' + escapeHtml(o) + '"><span class="letra">' + LETRAS[i] + '</span><span>' + escapeHtml(o) + '</span></button>';
+    }).join("");
+    const nols = hecho
+      ? ""
+      : '<button type="button" class="opt nolsb' + (st && st.nols ? " sel" : "") + '" data-nols="1"><span class="letra">🤔</span><span>No lo sé — quiero que mi instructor me lo explique</span></button>';
+    const etiqueta = hecho ? "👆 La respuesta correcta está en verde:" : "👆 Marcá la respuesta que creés correcta:";
+    cuerpo =
+      '<label class="respLbl">' + etiqueta + '</label>' +
+      '<div class="quiz" data-q="' + p.n + '">' + botones + nols + '</div>';
+  } else {
+    cuerpo =
+      '<label class="respLbl">✍️ Tu respuesta:</label>' +
+      '<div class="motiva" id="mo_' + p.n + '"></div>' +
+      '<textarea class="respTa" id="ta_' + p.n + '" oninput="guardarResp(' + p.n + ', this.value)">' + escapeHtml(misResp[p.n] || "") + '</textarea>';
   }
 
-  document.getElementById("lista").innerHTML = banner + LECCIONES_APO.map(l => {
-    const hecho = doneMap[l.d];
-    const cerrada = asig && l.d > asig.l;
-    return `<a class="card" href="apo-leccion.html?l=${l.d}" onclick="return puedeAbrir(${l.d})">
-      <div class="thumb" style="background:${l.g}">${l.e}</div>
-      <div class="tx">
-        <div class="d">LECCIÓN ${l.d}</div>
-        <h3>${escHtml(l.t)}</h3>
-        <div class="stx ${hecho ? "ok" : ""}">${hecho ? "✓ Completado" : (cerrada ? "🔒 Te la envía tu instructor cuando termines la actual" : "Sin completar")}</div>
-      </div>
-      <div class="he">${hecho ? "❤️" : (cerrada ? "🔒" : "🤍")}</div>
-    </a>`;
-  }).join("");
+  /* La enseñanza (RESUMEN_ENSENANZA / p.des) ya NO se muestra en pantalla:
+     viaja únicamente dentro del PDF que recibe el instructor. */
+  return '<div class="preg" id="preg_' + p.n + '">' +
+     '<span class="pnum">' + p.n + '</span><span class="pq">' + escapeHtml(p.p) + '</span>' +
+     '<div class="chips">' + chips(p.r).map(c => '<button class="chip" onclick="openRef(\'' + c.replace(/'/g,"\\'") + '\')">' + escapeHtml(c) + '</button>').join("") + '</div>' +
+     cuerpo +
+   '</div>';
+}
 
-  /* Progreso del curso Fe de Jesús en la tarjeta de volver */
+function htmlDecision(completa){
+  if(!completa){
+    return '<section class="dec bloqueada" id="decLock">' +
+      '<h2>✍️ Decisión personal</h2>' +
+      '<div class="des" style="margin-top:8px;font-size:17px;color:var(--texto2)">🔒 Respondé todas las preguntas y acá va a aparecer tu decisión personal y el envío al instructor.</div>' +
+    '</section>';
+  }
+  const deces = getDecs();
+  const perfil = JSON.parse(localStorage.getItem("fej_alumno") || "null");
+  const hoy = new Date().toLocaleDateString("en-CA");
+  const decFull = JSON.parse(localStorage.getItem("fej_decfull_" + L.d) || "null");
+  return '<section class="dec" id="decCard">' +
+    '<h2>✍️ Decisión personal</h2>' +
+    '<div class="des" style="margin-top:8px;font-size:18px">Después de haber leído y entendido, mi decisión personal es:</div>' +
+    '<p>“' + escapeHtml(L.dec) + '”</p>' +
+    '<label>Tu nombre</label>' +
+    '<input id="decNombre" placeholder="Escribí tu nombre" value="' + escapeHtml(decFull && decFull.nombre ? decFull.nombre : (perfil && perfil.nombre ? perfil.nombre : "")) + '">' +
+    '<label>Fecha</label>' +
+    '<input type="date" id="decFecha" value="' + (decFull && decFull.fecha ? decFull.fecha : hoy) + '">' +
+    '<div class="dbtns">' +
+      '<button id="btnSi" class="' + (deces[L.d] === "si" ? "on-si" : "") + '" onclick="decidir(\'si\')">SÍ</button>' +
+      '<button id="btnNo" class="' + (deces[L.d] === "no" ? "on-no" : "") + '" onclick="decidir(\'no\')">NO</button>' +
+    '</div>' +
+    '<div class="corrn" style="color:var(--azultx)">📄 Al tocar «Enviar el PDF» abajo, se arma tu PDF con las respuestas y lo compartís por WhatsApp' + (nombreInstructor() ? " con " + escapeHtml(nombreInstructor()) : " con tu instructor") + '. Recién entonces se abren las respuestas correctas.</div>' +
+  '</section>';
+}
+
+function render(){
+  const misResp = getResp();
+  const todoAbierto = !!getDone()[L.d]; /* días ya completados se muestran sin candados */
+
+  let h = '<div class="hero" style="background:' + L.g + '"><div class="dia">DÍA ' + L.d + ' DE 20</div><div class="em">' + L.e + '</div><h1>' + escapeHtml(L.t) + '</h1></div>';
+
+  const insNombre = nombreInstructor();
+  const asig = (() => { try{ return JSON.parse(localStorage.getItem("fej_asignada") || "null"); }catch(e){ return null; } })();
+  if(insNombre || (asig && asig.l === L.d && asig.n)) h += '<div class="conectado">🎓 Estás estudiando con <b>' + escapeHtml(insNombre || (asig && asig.n) || "tu instructor") + '</b>' + (asig && asig.l === L.d ? ' — <b>estudio ' + L.d + ' asignado</b>' : '') + ' — al completar el estudio le enviás un <b>PDF con tus respuestas</b> por WhatsApp.<br><span style="font-size:13px">📘 Respondé sin ver las respuestas, en el orden que quieras. Si no sabés una, marcá “🤔 No lo sé”.</span></div>';
+
+  if(L.i) h += card('<h2>📖 Introducción</h2><div class="intro">' + linkRefs(L.i) + '</div>');
+
+  if(L.temas){
+    h += L.temas.map(t =>
+      card('<h2>✨ ' + escapeHtml(t.tt) + '</h2>' +
+        t.ps.map(p => htmlPregunta(p, misResp)).join("")
+      )).join("");
+  }
+
+  if(L.extras){
+    const visibles = L.d === 20 ? L.extras : L.extras.filter(e => /^Sugerencias/i.test(e.tt));
+    h += extrasHTML(visibles);
+  }
+
+  const e = estadoRespuestas();
+  if(L.dec) h += htmlDecision(todoAbierto || e.hechas === e.total);
+
+  if(L.d === 20) h += '<div class="fin20">JESÚS VIENE PRONTO 🎉<br><span style="font-weight:400;font-size:16px">¡Completaste los 20 estudios de Fe de Jesús!</span></div>' +
+    '<a class="certBtn" href="index.html">🏠 Volver al inicio</a>';
+
+  h += '<button class="cplt" id="btnCplt" onclick="completarYEnviar()"></button>';
+
+  h += '<a class="invitar" href="instructor.html">🎓 ¿Querés acompañar a alguien más? Invitalo a estudiar</a>';
+
+  document.getElementById("app").innerHTML = h;
+  renderDone();
+  actualizarBotonCompleto();
+}
+
+/* Cuando se responden TODAS, aparece disponible la decisión personal */
+function revelarDecision(conScroll){
+  const lockEl = document.getElementById("decLock");
+  if(!lockEl) return;
+  const frag = document.createElement("div");
+  frag.innerHTML = htmlDecision(true);
+  const nuevo = frag.firstChild;
+  nuevo.classList.add("aparece");
+  lockEl.replaceWith(nuevo);
+  toast("🎉 ¡Respondiste todo! Ya podés marcar tu decisión y enviar el PDF");
+  if(conScroll) setTimeout(() => { nuevo.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 450);
+}
+
+/* El botón de completar se habilita solo cuando TODAS las preguntas están respondidas */
+function actualizarBotonCompleto(){
+  const b = document.getElementById("btnCplt");
+  if(!b) return;
+  if(getDone()[L.d]) return; /* ya completado: renderDone puso el texto correcto */
+  const e = estadoRespuestas();
+  if(e.hechas < e.total){
+    b.disabled = true;
+    b.textContent = "🔒 Respondé todas las preguntas (" + e.hechas + " de " + e.total + ")";
+  } else {
+    b.disabled = false;
+    b.textContent = "📄 Enviar el PDF";
+  }
+}
+
+/* Clic en una opción: se marca la elegida sin decir si es correcta */
+document.getElementById("app").addEventListener("click", function(e){
+  const b = e.target.closest(".opt");
+  if(!b || b.disabled) return;
+  const qDiv = b.closest(".quiz");
+  if(!qDiv) return;
+  const n = +qDiv.getAttribute("data-q");
+  if(!window.QUIZ[L.d + ":" + n]) return;
+  if(getDone()[L.d]) return; /* día completado: vista de revisión fija */
+
+  const esNols = b.getAttribute("data-nols") === "1";
+  quizEstado[n] = { sel: esNols ? "🤔 No lo sé — quiero que el instructor me lo explique" : b.getAttribute("data-t"), nols: esNols };
+  guardarQuiz();
+  qDiv.querySelectorAll(".opt").forEach(o => o.classList.toggle("sel", o === b));
+  actualizarBotonCompleto();
+  const e2 = estadoRespuestas();
+  if(e2.hechas === e2.total) revelarDecision(true);
+});
+
+function guardarResp(n, texto){
+  const r = getResp();
+  r[n] = texto;
+  saveResp(r);
+  const motiva = document.getElementById("mo_" + n);
+  if(motiva){
+    const palabras = texto.trim().split(/\s+/).filter(Boolean).length;
+    let msg = "";
+    if(palabras >= 60) msg = "🌟 ¡WOW! " + palabras + " palabras — se nota que el Espíritu te está hablando. Tu reflexión va a bendecir a otros.";
+    else if(palabras >= 35) msg = "🔥 ¡Excelente! " + palabras + " palabras. Tu respuesta es profunda — seguí así.";
+    else if(palabras >= 15) msg = "💪 ¡Muy bien! " + palabras + " palabras. Agregá un ejemplo de tu vida y va a quedar aún mejor.";
+    else if(palabras >= 5) msg = "👏 Buen comienzo. ¿Qué significa esto para vos personalmente?";
+    else if(palabras >= 1) msg = "🌱 ¡Empezaste! Contá un poco más de qué se trata.";
+    if(msg){
+      motiva.textContent = msg;
+      motiva.classList.add("on");
+    }
+  }
+  actualizarBotonCompleto();
+  const e2 = estadoRespuestas();
+  if(e2.hechas === e2.total) revelarDecision(false);
+}
+
+function decidir(v){
+  const o = getDecs();
+  o[L.d] = v;
+  setDecs(o);
+  const nombre = (document.getElementById("decNombre").value || "").trim();
+  const fecha = document.getElementById("decFecha").value || "";
+  localStorage.setItem("fej_decfull_" + L.d, JSON.stringify({ nombre: nombre, fecha: fecha, dec: v }));
+  document.getElementById("btnSi").className = v === "si" ? "on-si" : "";
+  document.getElementById("btnNo").className = v === "no" ? "on-no" : "";
+  toast(v === "si" ? "✅ ¡Bendecida decisión!" : "Decisión guardada");
+}
+
+/* ===== COMPLETAR Y ENVIAR (v7): marca el estudio, arma el PDF con las
+   respuestas y lo comparte por WhatsApp con el instructor conectado
+   (o con el número principal). Sin respuestas en el chat: todo va dentro
+   del PDF. ===== */
+function completarYEnviar(ev){
+  if(ev) ev.preventDefault();
+  const o = getDone();
+  if(!o[L.d]){
+    const e = estadoRespuestas();
+    if(e.hechas < e.total){ toast("📖 Respondé todas las preguntas primero (" + e.hechas + " de " + e.total + ")"); return; }
+    o[L.d] = 1;
+    setDone(o);
+    calcularCorreccion();
+    toast("❤️ ¡Estudio " + L.d + " completado! Preparando tu PDF…");
+  }
+  const datos = capturarDatos();   /* leo nombre y fecha ANTES de re-renderizar */
+  render();
+  if(typeof window.fejRespaldo === "function") window.fejRespaldo();
+  enviarEstudioPdf(datos);
+}
+
+/* Nombre y fecha del alumno: primero el campo de la decisión personal,
+   si no el perfil registrado, si no el nombre que vino en el enlace. */
+function capturarDatos(){
+  const perfil = JSON.parse(localStorage.getItem("fej_alumno") || "null");
+  const cfg = (typeof window.fejCfg === "function") ? window.fejCfg() : null;
+  const inNombre = document.getElementById("decNombre");
+  const inFecha = document.getElementById("decFecha");
+  const nombre = (inNombre && inNombre.value.trim()) || (perfil && perfil.nombre) || (cfg && cfg.alumno) || "Sin nombre";
+  const fecha = (inFecha && inFecha.value) || new Date().toLocaleDateString("es-AR");
+  return { nombre: nombre, fecha: fecha };
+}
+
+/* Junta todo lo necesario para el PDF: preguntas, referencias, opciones,
+   lo que eligió el alumno y sus respuestas escritas. */
+function armarDocPdf(datos){
+  const deces = getDecs();
+  const misResp = getResp();
+  const items = [];
+  (L.temas || []).forEach(function(t){
+    t.ps.forEach(function(p){
+      const clave = L.d + ":" + p.n;
+      const ops = (window.QUIZ && window.QUIZ[clave]) || null;
+      if(ops){
+        const st = quizEstado[p.n];
+        items.push({
+          n: p.n,
+          pregunta: p.p,
+          referencia: p.r || "",
+          opciones: ops.slice().sort(function(a, b){ return a.localeCompare(b, "es"); }),
+          elegida: (st && st.sel && !st.nols) ? st.sel : null,
+          nols: !!(st && st.nols),
+          ensenanza: (window.RESUMEN_ENSENANZA && window.RESUMEN_ENSENANZA[clave]) || p.des || ""
+        });
+      } else {
+        items.push({ n: p.n, pregunta: p.p, referencia: p.r || "", escrita: (misResp[p.n] || "").trim(), ensenanza: (window.RESUMEN_ENSENANZA && window.RESUMEN_ENSENANZA[clave]) || p.des || "" });
+      }
+    });
+  });
+  return {
+    dia: L.d,
+    titulo: L.t,
+    alumno: datos.nombre,
+    fecha: datos.fecha,
+    instructor: nombreInstructor(),
+    decision: L.dec ? { texto: L.dec, valor: deces[L.d] || "", nombre: datos.nombre, fecha: datos.fecha } : null,
+    items: items
+  };
+}
+
+/* Genera el PDF y lo envía:
+   1º intenta COMPARTIR el archivo (menú "Compartir" del celular: ahí elige
+      WhatsApp y el chat del instructor);
+   2º si el navegador no puede compartir archivos, DESCARGA el PDF y abre el
+      chat de WhatsApp con un aviso corto para adjuntarlo. */
+async function enviarEstudioPdf(datos){
+  const insN = nombreInstructor();
+  if(!window.fejPdf){ /* pdf.js no llegó a cargar (red vieja): plan C */
+    abrirChat("✅ ¡Terminé el estudio del Día " + L.d + "! Escribime acá y te paso mis respuestas.");
+    return;
+  }
   try{
-    const fd = JSON.parse(localStorage.getItem("fej_done") || "{}");
-    const n = Object.keys(fd).length;
-    const fx = document.getElementById("fejStx");
-    if(fx) fx.textContent = n ? "Llevás " + n + " de 20 estudios completados" : "De la Biblia al bautismo, un estudio por día";
+    const doc = armarDocPdf(datos);
+    const pdfStr = window.fejPdf.construirPdf(doc);
+    const nombre = window.fejPdf.nombreArchivo(doc);
+    const blob = window.fejPdf.blobDe(pdfStr);
+    let archivo = null;
+    try{ archivo = new File([blob], nombre, { type: "application/pdf" }); }catch(e){}
+    if(archivo && navigator.canShare && navigator.canShare({ files: [archivo] })){
+      try{
+        await navigator.share({
+          files: [archivo],
+          title: "Fe de Jesús — Día " + L.d,
+          text: "✅ ¡Terminé el estudio! Te adjunto el PDF con mis respuestas para tu revisión." + (insN ? " — para " + insN : "")
+        });
+        if(typeof window.fejRegistrar === "function") window.fejRegistrar("Envió el estudio en PDF", "Lección " + L.d);
+        toast("📤 Estudio enviado" + (insN ? " a " + insN : "") + " ✅");
+        return;
+      }catch(err){
+        if(err && err.name === "AbortError"){ toast("Envío cancelado — tocá “📄 Enviar el PDF” cuando quieras"); return; }
+        /* el navegador anunció soporte pero falló: sigo al plan B */
+      }
+    }
+    /* Plan B: descarga el PDF + abre el chat listo para adjuntarlo */
+    descargarPdf(blob, nombre);
+    if(typeof window.fejRegistrar === "function") window.fejRegistrar("Descargó el estudio en PDF", "Lección " + L.d);
+    abrirChat("✅ ¡Terminé el estudio! *Fe de Jesús — Día " + L.d + "*\nEl PDF con mis respuestas quedó descargado en mi celular: te lo adjunto en este chat. 📎");
+  }catch(e){
+    toast("No se pudo generar el PDF — abriendo el chat…");
+    abrirChat("✅ ¡Terminé el estudio del Día " + L.d + "! Escribime acá y te paso mis respuestas.");
+  }
+}
+
+function abrirChat(mensaje){
+  window.open("https://wa.me/" + telDestino() + "?text=" + encodeURIComponent(mensaje), "_blank");
+}
+
+function descargarPdf(blob, nombre){
+  try{
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 6000);
   }catch(e){}
 }
+
+/* ===== AL COMPLETAR: se calcula una sola vez qué respuestas fueron correctas
+   (para la vista de revisión en verde/rojo y el respaldo del instructor). ===== */
+function calcularCorreccion(){
+  let cambio = false;
+  ordenPreguntas().forEach(p => {
+    const clave = L.d + ":" + p.n;
+    const st = quizEstado[p.n];
+    if(st && !st.corr){
+      if(window.QUIZ && window.QUIZ[clave] && !st.nols && st.sel){
+        st.ok = (st.sel === window.QUIZ[clave][0]);
+      }
+      st.corr = true;
+      cambio = true;
+    }
+  });
+  if(cambio) guardarQuiz();
+}
+
 render();
+discover();
+</script>
+
+<script>
+/* ORACIÓN SENCILLA — una por día, según el tema */
+(function(){
+  function colocar(){
+    var app = document.getElementById("app");
+    if(!app || !app.querySelector(".hero")) return false;
+
+    var temas = {
+      1:"entender que la Biblia es Tu Palabra inspirada",
+      2:"conocer a Dios como Padre lleno de amor",
+      3:"aprender a orar y confiar en Ti",
+      4:"entender de dónde vino el sufrimiento y cómo vencerlo",
+      5:"comprender la salvación que Jesús logró para mí",
+      6:"recibir Tu perdón y perdonar de corazón",
+      7:"esperar con fe el regreso de Jesús",
+      8:"reconocer las señales de Tu venida",
+      9:"descansar en la promesa de la resurrección",
+      10:"confiar en Jesús, mi Abogado en el Juicio",
+      11:"guardar Tu Ley escrita en mi corazón",
+      12:"valorar el sábado como Tu regalo",
+      13:"hacer del sábado mi día más feliz",
+      14:"encontrar la iglesia que Tú preparaste",
+      15:"decidirme al bautismo siguiendo a Jesús",
+      16:"crecer cada día como discípulo tuyo",
+      17:"cuidar mi cuerpo como templo de Tu Espíritu",
+      18:"ser fiel mayordomo de lo que me das",
+      19:"valorar la guía que das a Tu iglesia",
+      20:"abrirte la puerta de mi corazón para siempre"
+    };
+
+    var d = +(new URLSearchParams(location.search).get("dia")) || 1;
+    var tema = temas[d] || "entender las verdades de este estudio";
+
+    var card = document.createElement("section");
+    card.className = "card oracion";
+    card.innerHTML =
+      '<h2>🙏 Orá antes de comenzar:</h2>' +
+      '<div class="pedir">"Padre celestial, en el nombre de Jesús, te pido que tu Espíritu Santo me ayude a ' + tema + '. Amén."</div>';
+
+    var hero = app.querySelector(".hero");
+    if(hero && hero.nextSibling) app.insertBefore(card, hero.nextSibling);
+    else app.insertBefore(card, app.firstChild);
+    return true;
+  }
+  var timer = setInterval(function(){ if(colocar()) clearInterval(timer); }, 250);
+})();
 </script>
 </body>
 </html>

@@ -130,7 +130,7 @@ details.sum[open]>summary::before{content:"▾ "}
 
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
-<footer class="pie">Fe de Jesús · Apocalipsis · Panel del instructor · v19</footer>
+<footer class="pie">Fe de Jesús · Apocalipsis · Panel del instructor · v21</footer>
 
 <!-- Sin data.js a propósito: el panel no necesita el registro de alumnos
      (registro.js/acerca.js) ni el visor bíblico; los datos salen de
@@ -143,11 +143,12 @@ details.sum[open]>summary::before{content:"▾ "}
 <script src="apo-data-f.js"></script>
 
 <script>
-/* ===== PANEL DEL INSTRUCTOR — APOCALIPSIS (v19, modalidad ida y vuelta) =====
+/* ===== PANEL DEL INSTRUCTOR — APOCALIPSIS (v21, modalidad ida y vuelta simple) =====
    Ida: enviás el enlace de UNA lección por WhatsApp (con tu nombre y teléfono
-   adentro). Vuelta: el estudiante completa el estudio y te llega el PDF con sus
-   respuestas; vos lo corregís con la clave de acá (correcta en verde + respuesta
-   corta + enseñanza) y marcás "recibida" para habilitar la siguiente.
+   adentro). Vuelta: el estudiante toca «📄 Enviar el PDF» y el PDF con sus
+   respuestas te llega directo a tu WhatsApp — la vuelta se completa sola,
+   sin marcar nada. La pestaña de lecciones es solo consulta, para mirar
+   mientras respondés.
    Los datos (estudiantes y avance) viven en ESTE dispositivo (localStorage). */
 
 const LS_KEY = "fejapo_admin_v1";
@@ -175,9 +176,9 @@ function hoy(){ return new Date().toLocaleDateString("es-AR"); }
 function lec(n){ return LECCIONES_APO.find(x => x.d === n) || LECCIONES_APO[0]; }
 function fmtTel(t){ return String(t||"").replace(/\D/g,""); }
 function iniciales(nom){ return (nom||"?").trim().split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase(); }
-function recibidasDe(a){ return a.hist.filter(h => h.recibida).length; }
-function proximaDe(a){ return Math.min(LECCIONES_APO.length, recibidasDe(a) + 1); }
-function pendienteDe(a){ const h = a.hist[a.hist.length-1]; return (h && !h.recibida) ? h.l : 0; }
+function enviadosDe(a){ return a.hist.length; }
+function ultimoDe(a){ return a.hist.length ? a.hist[a.hist.length-1].l : 0; }
+function proximaDe(a){ return Math.min(LECCIONES_APO.length, ultimoDe(a) + 1); }
 function toast(m){ const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"), 3200); }
 function copiar(txt, aviso){
   const done = () => toast(aviso || "📋 Copiado");
@@ -200,7 +201,7 @@ function msgIda(n, alu){
   const l = lec(n);
   return "¡Hola " + (alu && alu.nombre ? alu.nombre.split(" ")[0] : "") + "! 📖 Te comparto el *estudio " + n + " de " + LECCIONES_APO.length + "* de Apocalipsis (Fe de Jesús): *" + l.t + "*.\n\n" +
     "Estudialo con calma y respondé las preguntas tocando la opción que creés correcta — no vas a ver si acertaste hasta el final, y si hay alguna que no sabés, marcala con «🤔 No lo sé» y después me lo explico.\n\n" +
-    "Cuando termines, tocá «✅ Completar y enviar»: el PDF con tus respuestas y tu decisión me llega directo a mí. 🙏\n\n" +
+    "Cuando termines, tocá «📄 Enviar el PDF»: el PDF con tus respuestas y tu decisión me llega directo a mí. 🙏\n\n" +
     "Entrá acá 👉 " + linkLeccion(n, alu);
 }
 function abrirWA(tel, text){
@@ -236,9 +237,9 @@ function render(){
 
 /* ===== ESTUDIANTES ===== */
 function estadoAlumno(a){
-  const p = pendienteDe(a);
-  if(p) return '<span class="badge bg-amb">📤 Esperando la lección ' + p + '</span>';
-  if(a.hist.length) return '<span class="badge bg-ver">✅ Recibida la ' + a.hist[a.hist.length-1].l + '</span>';
+  const u = ultimoDe(a);
+  if(u >= LECCIONES_APO.length) return '<span class="badge bg-ver">🏆 Curso completo</span>';
+  if(u) return '<span class="badge bg-amb">📤 Enviada la lección ' + u + '</span>';
   return '<span class="badge bg-gris">Sin envíos</span>';
 }
 function renderAlumnos(){
@@ -249,25 +250,27 @@ function renderAlumnos(){
     '</div>';
 
   h += '<div class="card"><h2>👥 Mis estudiantes</h2>' +
-    '<p class="des">Cada persona avanza un estudio por vez: le enviás la lección N, te devuelve el PDF con sus respuestas, la marcás recibida y le enviás la N+1. La próxima lección le aparece como «te la envía tu instructor».</p>';
+    '<p class="des">Cada persona avanza una lección por vez: le enviás la lección N, cuando la termina te llega su PDF a tu WhatsApp, le respondés por ahí mismo y le enviás la N+1. No hay nada que marcar: la vuelta se completa sola con el envío del PDF.</p>';
   if(!S.alumnos.length) h += '<p class="des" style="text-align:center;padding:6px 0">Todavía no cargaste estudiantes. Agregá el primero abajo 👇</p>';
   S.alumnos.forEach(a=>{
-    const rec = recibidasDe(a), prox = proximaDe(a), pend = pendienteDe(a);
+    const env = enviadosDe(a), u = ultimoDe(a), prox = proximaDe(a);
+    const completo = u >= LECCIONES_APO.length;
     h += '<div class="alu">' +
       '<div class="top"><div class="av">' + esc(iniciales(a.nombre)) + '</div>' +
       '<div><div class="nm">' + esc(a.nombre) + '</div><div class="tel">📱 ' + esc(a.tel||"—") + '</div></div>' +
       '<div class="st">' + estadoAlumno(a) + '</div></div>' +
-      '<div class="prog"><i style="width:' + Math.round(rec / LECCIONES_APO.length * 100) + '%"></i></div>' +
-      '<div class="subinfo">' + rec + ' de ' + LECCIONES_APO.length + ' estudios corregidos' +
-        (prox <= LECCIONES_APO.length && !pend ? ' · el próximo a enviar es la <b>' + prox + '</b> — ' + esc(lec(prox).t) : '') + '</div>' +
-      (a.hist.length ? '<div class="subinfo">Historial: ' + a.hist.map(x=> "L"+x.l+(x.recibida?" ✓":" 📤")).join(" · ") + '</div>' : '') +
+      '<div class="prog"><i style="width:' + Math.round(env / LECCIONES_APO.length * 100) + '%"></i></div>' +
+      '<div class="subinfo">' + env + ' de ' + LECCIONES_APO.length + ' lecciones enviadas' +
+        (completo ? '' : ' · el próximo a enviar es la <b>' + prox + '</b> — ' + esc(lec(prox).t)) + '</div>' +
+      (a.hist.length ? '<div class="subinfo">Enviadas: ' + a.hist.map(x=> "L"+x.l).join(" · ") + '</div>' : '') +
       '<div class="btnrow">' +
-        '<button class="mini gr" onclick="abrirSheet(' + a.id + ',' + (pend || prox) + ')">📲 Enviar estudio ' + (pend || prox) + '</button>' +
-        '<button class="mini" ' + (pend?"":"disabled") + ' onclick="marcarRecibida(' + a.id + ')">✓ Marcar recibida</button>' +
+        (completo
+          ? '<button class="mini" disabled>🏆 Le enviaste las ' + LECCIONES_APO.length + '</button>'
+          : '<button class="mini gr" onclick="abrirSheet(' + a.id + ',' + prox + ')">📲 Enviar lección ' + prox + '</button>') +
       '</div>' +
-      '<div class="hide" id="sheet' + a.id + '">' + sheetEnvio(a, pend || prox) + '</div>' +
+      '<div class="hide" id="sheet' + a.id + '">' + (completo ? '' : sheetEnvio(a, prox)) + '</div>' +
       '<div class="btnrow">' +
-        '<button class="mini" onclick="verClave(' + (pend || prox) + ')">👁 Ver estudio y respuestas de la ' + (pend || prox) + '</button>' +
+        '<button class="mini" onclick="verClave(' + (completo ? u : prox) + ')">👁 Respuestas de la lección ' + (completo ? u : prox) + '</button>' +
         '<button class="mini ro" onclick="quitarAlumno(' + a.id + ')">Quitar</button>' +
       '</div></div>';
   });
@@ -278,10 +281,10 @@ function renderAlumnos(){
   h += '</div>';
 
   h += '<div class="card"><h2>🧭 El ida y vuelta, en corto</h2>' +
-    '<div class="des">1️⃣ Tocás «📲 Enviar estudio N» → se abre WhatsApp con el mensaje listo.<br>' +
-    '2️⃣ La persona estudia y responde; al final toca «Completar y enviar».<br>' +
-    '3️⃣ Te llega el PDF a tu WhatsApp; lo corregís con «👁 Estudios y respuestas» (la correcta está en verde).<br>' +
-    '4️⃣ Tocás «✓ Marcar recibida» y le enviás la siguiente.</div>' +
+    '<div class="des">1️⃣ Tocás «📲 Enviar lección N» → se abre WhatsApp con el mensaje y el enlace listo.<br>' +
+    '2️⃣ La persona estudia y al terminar toca «📄 Enviar el PDF» → el PDF con sus respuestas te llega a TU WhatsApp.<br>' +
+    '3️⃣ Lo leés y le respondés por WhatsApp como siempre; cuando quieras, le enviás la siguiente.</div>' +
+    '<p class="subinfo">No hay nada que marcar: la vuelta se completa sola cuando te llega el PDF.</p>' +
   '</div>';
   document.getElementById("app").innerHTML = h;
 }
@@ -304,11 +307,11 @@ function enviarAhora(id, n, el){
   const a = S.alumnos.find(x=>x.id===id);
   if(!a) return false;
   if(fmtTel(a.tel).length < 8){ toast("⚠ Cargá primero el WhatsApp de " + a.nombre); return false; }
-  const nuevo = !a.hist.some(h=>h.l===n && !h.fechaRecibida);
+  const nuevo = !a.hist.some(h=>h.l===n);
   if(nuevo){
-    a.hist.push({ l: n, enviada: hoy(), recibida: null });
+    a.hist.push({ l: n, enviada: hoy() });
     save(); renderAlumnos();
-    toast("📤 Envío registrado — cuando llegue el PDF, marcá «recibida»");
+    toast("📤 Envío registrado — cuando te llegue el PDF, respondéle por WhatsApp");
   }
   return true; /* sigue el enlace de WhatsApp */
 }
@@ -320,14 +323,6 @@ function abrirSheet(id, n){
   if(abierto){ sh.classList.add("hide"); return; }
   sh.classList.remove("hide");
   sh.scrollIntoView({behavior:"smooth", block:"center"});
-}
-function marcarRecibida(id){
-  const a = S.alumnos.find(x=>x.id===id); if(!a) return;
-  const hst = a.hist[a.hist.length-1];
-  if(!hst || hst.recibida) return;
-  hst.recibida = hoy();
-  save(); renderAlumnos();
-  toast("✅ Recibida la lección " + hst.l + " — ya podés enviarle la " + Math.min(LECCIONES_APO.length, hst.l+1));
 }
 function agregarAlumno(){
   const nom = (document.getElementById("nuNom").value||"").trim();
@@ -345,11 +340,11 @@ function quitarAlumno(id){
 }
 function verClave(n){ S.selLeccion = n; S.sub = "estudios"; save(); render(); }
 
-/* ===== ESTUDIOS Y RESPUESTAS (la clave para corregir) ===== */
+/* ===== LECCIONES Y RESPUESTAS (solo consulta: para mirar mientras le respondés) ===== */
 function renderEstudios(){
   const L = lec(S.selLeccion);
   let h = '<div class="card" style="padding:10px"><div class="lchips">' + LECCIONES_APO.map(x=>'<button class="lchip'+(x.d===S.selLeccion?" on":"")+'" onclick="selLeccion('+x.d+')">'+x.d+'</button>').join("") + '</div>' +
-    '<div class="subinfo">La respuesta correcta de cada pregunta es la que está en verde. La «enseñanza» es la explicación que viaja en el PDF que te manda el estudiante.</div></div>';
+    '<div class="subinfo">Solo para consultar: la respuesta correcta de cada pregunta es la que está en verde, y la «enseñanza» es la explicación que viaja en el PDF que te manda el estudiante. El envío se hace desde «Estudiantes».</div></div>';
   h += '<div class="hero" style="background:' + esc(L.g) + '"><div class="k">LECCIÓN ' + L.d + ' DE ' + LECCIONES_APO.length + ' · ESTUDIO Y RESPUESTAS POSIBLES</div><h1>' + esc(L.e + " " + L.t) + '</h1></div>';
   if(L.i) h += '<div class="card"><h2>📖 Introducción (lo que lee el estudiante)</h2><div class="des">' + esc(L.i) + '</div></div>';
   (L.extras||[]).forEach(e=>{
@@ -376,20 +371,9 @@ function renderEstudios(){
     h += '</div>';
   });
   if(L.dec) h += '<div class="card"><h2>✍️ Decisión personal</h2><div class="des" style="font-style:italic">“' + esc(L.dec) + '”</div><p class="subinfo">El estudiante marca SÍ o NO, firma con su nombre y viaja también en el PDF.</p></div>';
-  h += '<div class="card"><h2>📲 Enviar esta lección</h2><label>¿A quién?</label><select id="selAluEnviar">' +
-    (S.alumnos.length ? S.alumnos.map(a=>'<option value="'+a.id+'">'+esc(a.nombre)+'</option>').join("") : '<option value="">(no hay estudiantes cargados)</option>') +
-    '</select><div class="btnrow"><button class="wa" onclick="enviarDesdeEstudios()">📲 Abrir WhatsApp con el mensaje</button></div></div>';
   document.getElementById("app").innerHTML = h;
 }
 function selLeccion(n){ S.selLeccion = n; save(); renderEstudios(); }
-function enviarDesdeEstudios(){
-  const id = +(document.getElementById("selAluEnviar").value || 0);
-  const a = S.alumnos.find(x=>x.id===id);
-  if(!a){ toast("⚠ Primero cargá un estudiante en «Estudiantes»"); return; }
-  if(!abrirWA(a.tel, msgIda(S.selLeccion, a))) return;
-  const nuevo = !a.hist.some(h=>h.l===S.selLeccion && !h.fechaRecibida);
-  if(nuevo){ a.hist.push({ l: S.selLeccion, enviada: hoy(), recibida: null }); save(); toast("📤 Envío registrado a " + a.nombre); }
-}
 
 render();
 </script>

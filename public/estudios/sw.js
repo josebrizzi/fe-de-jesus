@@ -1,5 +1,5 @@
-/* Service Worker — Fe de Jesús (estudios) · v20: panel del admin para Fe de Jesús (ida y vuelta) */
-const CACHE = "fej-v28";
+/* Service Worker — Fe de Jesús (estudios) · v21: botón único «Enviar el PDF» + paneles sin «marcar recibido» */
+const CACHE = "fej-v29";
 const PRECACHE = [
   "./", "./index.html", "./leccion.html", "./instructor.html", "./hero.jpg",
   "./data.js", "./data-a.js", "./data-b.js", "./data-c.js", "./data-d.js",
