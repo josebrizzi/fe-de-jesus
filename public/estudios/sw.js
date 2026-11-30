@@ -1,5 +1,5 @@
-/* Service Worker — Fe de Jesús (estudios) · v19: panel del admin (ida y vuelta) */
-const CACHE = "fej-v27";
+/* Service Worker — Fe de Jesús (estudios) · v20: panel del admin para Fe de Jesús (ida y vuelta) */
+const CACHE = "fej-v28";
 const PRECACHE = [
   "./", "./index.html", "./leccion.html", "./instructor.html", "./hero.jpg",
   "./data.js", "./data-a.js", "./data-b.js", "./data-c.js", "./data-d.js",
@@ -7,6 +7,7 @@ const PRECACHE = [
   "./Fe-de-Jesus-Resumen-de-ideas-clave.pdf",
   "./Apocalipsis-Resumen-de-ideas-clave.pdf",
   "./registro.js", "./acerca.js",
+  "./fej-admin.html",
   "./apocalipsis.html", "./apo-leccion.html", "./apo-admin.html",
   "./apo-data-a.js", "./apo-data-b.js", "./apo-data-c.js",
   "./apo-data-d.js", "./apo-data-e.js", "./apo-data-f.js",
