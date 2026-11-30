@@ -158,7 +158,7 @@ html.modo-oscuro .fin20{background:var(--panel2);color:var(--texto)}
   <div class="bd" id="shBody"></div>
 </div>
 <div class="toast" id="toast"></div>
-<footer style="text-align:center;opacity:.55;font-size:12px;padding:18px 0 26px">Fe de Jesús · Apocalipsis · v18</footer>
+<footer style="text-align:center;opacity:.55;font-size:12px;padding:18px 0 26px">Fe de Jesús · Apocalipsis · v19</footer>
 
 <script src="data.js"></script>
 <script src="apo-data-a.js"></script>
@@ -356,6 +356,21 @@ const params = new URLSearchParams(location.search);
 const dia = +params.get("l") || 1;
 const L = LECCIONES_APO.find(x => x.d === dia) || LECCIONES_APO[0];
 
+/* v19 — modalidad ida y vuelta: si la página se abrió con un enlace del
+   instructor (?a= o ?i=), esta lección queda registrada como "asignada" en
+   este dispositivo. La portada del módulo usa ese dato como candado suave
+   (las lecciones siguientes muestran «te la envía tu instructor»). */
+(function(){
+  try{
+    const alu = (params.get("a") || "").trim();
+    const ins = (params.get("i") || "").replace(/\D/g,"");
+    if(!alu && ins.length < 8) return;
+    const actual = JSON.parse(localStorage.getItem("fejapo_asignada") || "null");
+    if(actual && actual.l > dia) return; /* nunca retrocede: un reenvío viejo no bloquea la actual */
+    localStorage.setItem("fejapo_asignada", JSON.stringify({ l: dia, a: alu, n: (params.get("n") || "").trim(), ts: new Date().toLocaleString("es-AR") }));
+  }catch(e){}
+})();
+
 /* v18: botón 📋 del encabezado — abre el resumen de esta lección */
 document.getElementById("btnResumen").onclick = function(){
   if(typeof window.fejAbrirResumenes === "function") window.fejAbrirResumenes("apo", L.d);
@@ -548,7 +563,8 @@ function render(){
   let h = '<div class="hero" style="background:' + L.g + '"><div class="dia">LECCIÓN ' + L.d + ' DE 18</div><div class="em">' + L.e + '</div><h1>' + escapeHtml(L.t) + '</h1></div>';
 
   const insNombre = nombreInstructor();
-  if(insNombre) h += '<div class="conectado">🎓 Estás estudiando con <b>' + escapeHtml(insNombre) + '</b> — al completar el estudio le enviás un <b>PDF con tus respuestas</b> por WhatsApp.<br><span style="font-size:13px">📘 Respondé sin ver las respuestas, en el orden que quieras. Si no sabés una, marcá “🤔 No lo sé”.</span></div>';
+  const asig = (() => { try{ return JSON.parse(localStorage.getItem("fejapo_asignada") || "null"); }catch(e){ return null; } })();
+  if(insNombre || (asig && asig.l === L.d && asig.n)) h += '<div class="conectado">🎓 Estás estudiando con <b>' + escapeHtml(insNombre || (asig && asig.n) || "tu instructor") + '</b>' + (asig && asig.l === L.d ? ' — <b>estudio ' + L.d + ' asignado</b>' : '') + ' — al completar el estudio le enviás un <b>PDF con tus respuestas</b> por WhatsApp.<br><span style="font-size:13px">📘 Respondé sin ver las respuestas, en el orden que quieras. Si no sabés una, marcá “🤔 No lo sé”.</span></div>';
 
   if(L.i) h += card('<h2>📖 Introducción</h2><div class="intro">' + linkRefs(L.i) + '</div>');
 

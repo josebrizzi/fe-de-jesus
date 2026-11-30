@@ -69,7 +69,12 @@ footer{text-align:center;color:var(--texto2);font-size:11.5px;padding:24px}
 .conectado{background:var(--celesoft);border:none;border-left:4px solid var(--celeste);border-radius:12px;padding:10px 13px;margin:12px 14px 0;font-size:14.5px;line-height:1.5;color:var(--texto)}
 .btnInvitar{display:block;background:var(--azul);color:var(--btnfg);border:none;border-radius:14px;padding:13px 16px;margin:0 0 4px;text-align:center;font-weight:700;font-size:14.5px;text-decoration:none;line-height:1.45;box-shadow:0 3px 10px rgba(31,36,41,.18)}
 .btnInvitar:active{transform:scale(.98)}
-.btnInvitar small{display:block;font-weight:400;color:var(--btnfg);opacity:.78;font-size:12px;margin-top:3px}</style>
+.btnInvitar small{display:block;font-weight:400;color:var(--btnfg);opacity:.78;font-size:12px;margin-top:3px}
+.card.asig{border-left:4px solid var(--celeste);background:var(--celesoft)}
+html.modo-oscuro .card.asig{background:rgba(180,213,230,.10)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:#414141;color:#fff;border-radius:999px;padding:10px 18px;font-size:14.5px;opacity:0;transition:.3s;z-index:60;pointer-events:none;max-width:88vw;text-align:center}
+html.modo-oscuro .toast{background:#3a4149}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}</style>
 <script>try{if(localStorage.getItem("fej_tema")==="oscuro")document.documentElement.classList.add("modo-oscuro")}catch(e){}</script>
 </head>
 <body>
@@ -116,7 +121,8 @@ footer{text-align:center;color:var(--texto2);font-size:11.5px;padding:24px}
     </a>
   </div>
 
-  <footer>Fe de Jesús · Apocalipsis · v18</footer>
+  <div class="toast" id="toast"></div>
+  <footer>Fe de Jesús · Apocalipsis · v19</footer>
 </div>
 
 <script src="data.js"></script>
@@ -132,6 +138,29 @@ footer{text-align:center;color:var(--texto2);font-size:11.5px;padding:24px}
 const done = () => JSON.parse(localStorage.getItem("fejapo_done") || "{}");
 
 function escHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+/* ===== v19 — MODALIDAD IDA Y VUELTA (candado suave) =====
+   El instructor envía una lección por vez con su enlace (?l=N&a=&n=&i=); al
+   abrirlo, apo-leccion.html guarda en este dispositivo cuál es la lección
+   asignada. Acá las lecciones posteriores se muestran con candado y un aviso;
+   las anteriores (ya estudiadas) siguen abiertas. Sin lección asignada todo
+   queda libre, como siempre. */
+const getAsig = () => { try{ return JSON.parse(localStorage.getItem("fejapo_asignada") || "null"); }catch(e){ return null; } };
+function toast(m){
+  const t = document.getElementById("toast");
+  if(!t) return;
+  t.textContent = m;
+  t.classList.add("on");
+  setTimeout(() => t.classList.remove("on"), 3200);
+}
+function puedeAbrir(n){
+  const asig = getAsig();
+  if(asig && n > asig.l){
+    toast("🔒 La lección " + n + " te la envía tu instructor cuando termines la lección " + asig.l);
+    return false;
+  }
+  return true;
+}
 
 /* ===== MODO CLARO / OSCURO ===== */
 function aplicarIconoTema(){
@@ -156,27 +185,53 @@ function render(){
   document.getElementById("pill").textContent = nDone + "/" + total;
   document.getElementById("barra").style.width = (nDone / total * 100) + "%";
   document.getElementById("btnContinuar").textContent = nDone ? "▶ Continuar" : "▶ Comenzar";
+  const asig = getAsig();
   document.getElementById("btnContinuar").onclick = () => {
-    const prox = LECCIONES_APO.find(l => !doneMap[l.d]) || LECCIONES_APO[0];
-    location.href = "apo-leccion.html?l=" + prox.d;
+    let prox = (LECCIONES_APO.find(l => !doneMap[l.d]) || LECCIONES_APO[0]).d;
+    if(asig && !doneMap[asig.l]) prox = asig.l;
+    if(asig && prox > asig.l){
+      toast("✓ Ya enviaste la lección " + asig.l + " — esperá que tu instructor te envíe la " + (asig.l + 1));
+      return;
+    }
+    location.href = "apo-leccion.html?l=" + prox;
   };
 
-  document.getElementById("stories").innerHTML = LECCIONES_APO.map(l =>
-    `<div class="st" onclick="location.href='apo-leccion.html?l=${l.d}'">
+  document.getElementById("stories").innerHTML = LECCIONES_APO.map(l => {
+    const cerrada = asig && l.d > asig.l;
+    return `<div class="st" onclick="if(puedeAbrir(${l.d})) location.href='apo-leccion.html?l=${l.d}'">
        <div class="ring ${doneMap[l.d] ? "done" : ""}" style="background:linear-gradient(135deg,#8e24aa,#c62828)"><span>${l.e}</span></div>
-       <small>L ${l.d}</small>
-     </div>`).join("");
+       <small>L ${l.d}${cerrada ? " 🔒" : ""}</small>
+     </div>`;
+  }).join("");
 
-  document.getElementById("lista").innerHTML = LECCIONES_APO.map(l => {
+  let banner = "";
+  if(asig){
+    const La = LECCIONES_APO.find(x => x.d === asig.l);
+    if(La){
+      const enviada = doneMap[La.d];
+      banner = `<a class="card asig" href="apo-leccion.html?l=${La.d}">
+        <div class="thumb" style="background:${La.g}">🎯</div>
+        <div class="tx">
+          <div class="d">TU ESTUDIO DE HOY</div>
+          <h3>${escHtml(La.t)}</h3>
+          <div class="stx ${enviada ? "ok" : ""}">${enviada ? "✓ Enviado — esperando la corrección de tu instructor" : "Es la lección que te asignó tu instructor"}</div>
+        </div>
+        <div class="he">▶</div>
+      </a>`;
+    }
+  }
+
+  document.getElementById("lista").innerHTML = banner + LECCIONES_APO.map(l => {
     const hecho = doneMap[l.d];
-    return `<a class="card" href="apo-leccion.html?l=${l.d}">
+    const cerrada = asig && l.d > asig.l;
+    return `<a class="card" href="apo-leccion.html?l=${l.d}" onclick="return puedeAbrir(${l.d})">
       <div class="thumb" style="background:${l.g}">${l.e}</div>
       <div class="tx">
         <div class="d">LECCIÓN ${l.d}</div>
         <h3>${escHtml(l.t)}</h3>
-        <div class="stx ${hecho ? "ok" : ""}">${hecho ? "✓ Completado" : "Sin completar"}</div>
+        <div class="stx ${hecho ? "ok" : ""}">${hecho ? "✓ Completado" : (cerrada ? "🔒 Te la envía tu instructor cuando termines la actual" : "Sin completar")}</div>
       </div>
-      <div class="he">${hecho ? "❤️" : "🤍"}</div>
+      <div class="he">${hecho ? "❤️" : (cerrada ? "🔒" : "🤍")}</div>
     </a>`;
   }).join("");
 
