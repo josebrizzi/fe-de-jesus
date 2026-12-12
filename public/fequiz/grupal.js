@@ -221,8 +221,22 @@
 
   /* ---------- pintado según estado ---------- */
   function pintar(d) {
-    const clave = [G.rol, d.estado, d.idx, d.activos, d.respondieron,
-      d.yo ? d.yo.respondio : 0].join('|');
+    const yo = d.yo || {};
+    /* Regla de redibujado: la pantalla SOLO se vuelve a dibujar cuando
+       cambia algo que afecta LO QUE VEO. Para el jugador, en pregunta y
+       revelación eso es su propio estado: si re-dibujáramos cada vez que
+       otro contesta (el contador "Respondieron X/Y"), con muchas personas
+       la pregunta se reemplazaba bajo el dedo y los toques se perdían.
+       El chip del contador se actualiza aparte, sin redibujar. */
+    const miraOtros = G.rol === 'anfitrion' || d.estado === 'lobby' ||
+                      d.estado === 'cuenta' || d.estado === 'podio';
+    const clave = [G.rol, d.estado, d.idx,
+      miraOtros ? d.activos : '',
+      miraOtros ? d.respondieron : '',
+      d.yo ? d.yo.respondio : 0,
+      d.estado === 'revelacion' && !miraOtros
+        ? [yo.correctaUltima, yo.ptsUltima, yo.posicion, yo.puntos].join('/') : ''
+    ].join('|');
     if (clave !== G.clave) {
       const antes = G.clave;
       G.clave = clave;
@@ -400,30 +414,10 @@
         </button>`).join('')}</div>
       <p class="g-error oculto" id="g-aviso-envio" style="margin-top:10px"></p>
       ${enviada ? `<div class="enviada-ok">${ICO_OK}<span>¡Respuesta enviada! Esperando…</span></div>` : ''}`;
-    if (!enviada) {
-      P.querySelectorAll('.opcion').forEach(b => b.addEventListener('click', async () => {
-        const i = Number(b.dataset.i);
-        G.miOpcion = i;
-        P.querySelectorAll('.opcion').forEach(x => { x.disabled = true; x.classList.add('atenuada'); });
-        b.classList.remove('atenuada');
-        sonidos.tap();
-        G.enviadaIdx = d.idx;
-        try {
-          await api('/responder', { pin: G.pin, token: G.token, opcion: i });
-        } catch (e) {
-          if (e && e.codigo === 'clave') { sesionCaida(); return; }
-          if (e && e.codigo === 'repetida') { G.enviadaIdx = d.idx; sondear(); return; }
-          G.enviadaIdx = -1;
-          /* la respuesta no llegó (red lenta, se pasó el tiempo):
-             se vuelven a habilitar los botones para intentar de nuevo */
-          P.querySelectorAll('.opcion').forEach(x => { x.disabled = false; x.classList.remove('atenuada'); });
-          b.classList.add('elegida');
-          const av = $('#g-aviso-envio');
-          if (av) { av.textContent = 'No llegó la respuesta, tocá de nuevo'; av.classList.remove('oculto'); }
-        }
-        sondear();
-      }));
-    }
+    /* el toque NO se engancha aquí: se maneja con el listener delegado
+       que se instala una sola vez en el arranque. Así, aunque la pantalla
+       se redibuje entre el toque y el click (por ejemplo porque otro
+       jugador contestó), la respuesta sale igual. */
   }
 
   function vRevelacionJugador(d) {
@@ -753,6 +747,41 @@
     arrancarSondeo();
   }
 
+  /* ---------- respuestas del jugador (listener delegado) ----------
+     Se instala UNA sola vez sobre el contenedor de pantallas: aunque la
+     vista se redibuje justo en el momento del toque, el click cae en el
+     botón nuevo y la respuesta sale igual. En el modo solo las opciones
+     tienen su propio manejo en app.js; aquí se corta con el guard. */
+  P.addEventListener('click', async ev => {
+    const b = ev.target.closest('.opcion');
+    if (!b || !G.activo || G.rol !== 'jugador') return;
+    const d = G.ult;
+    if (!d || d.estado !== 'pregunta' || !d.pregunta) return;
+    if (b.disabled || G.enviadaIdx === d.idx || (d.yo && d.yo.respondio)) return;
+    const i = Number(b.dataset.i);
+    if (!(i >= 0 && i < d.pregunta.opciones.length)) return;
+    G.miOpcion = i;
+    P.querySelectorAll('.opcion').forEach(x => { x.disabled = true; x.classList.add('atenuada'); });
+    b.classList.remove('atenuada');
+    b.classList.add('elegida');
+    sonidos.tap();
+    G.enviadaIdx = d.idx;
+    try {
+      await api('/responder', { pin: G.pin, token: G.token, opcion: i });
+    } catch (e) {
+      if (e && e.codigo === 'clave') { sesionCaida(); return; }
+      if (e && e.codigo === 'repetida') { G.enviadaIdx = d.idx; sondear(); return; }
+      G.enviadaIdx = -1;
+      /* la respuesta no llegó (red lenta, se pasó el tiempo):
+         se vuelven a habilitar los botones para intentar de nuevo */
+      P.querySelectorAll('.opcion').forEach(x => { x.disabled = false; x.classList.remove('atenuada'); });
+      b.classList.add('elegida');
+      const av = $('#g-aviso-envio');
+      if (av) { av.textContent = 'No llegó la respuesta, tocá de nuevo'; av.classList.remove('oculto'); }
+    }
+    sondear();
+  });
+
   /* ---------- API pública para app.js ---------- */
   window.FEQUIZ_GRUPAL = {
     get activo() { return G.activo; },
@@ -784,10 +813,11 @@
     if (!s || !s.pin || s.rol !== 'jugador') return;   // el anfitrión vuelve con el botón del inicio
     api('/estado?pin=' + encodeURIComponent(s.pin) + '&token=' + encodeURIComponent(s.token))
       .then(d => {
-        /* en modo invitado la pantalla de unirse marca G.activo, pero si la
-           sesión sigue válida hay que reingresar igual (el jugador reabre la
-           página y debe seguir en su partida, no en la pantalla de unirse) */
-        if (d && d.ok && (!G.activo || !esAdmin())) reanudar();
+        /* los dispositivos INVITADOS reingresan solos a su partida (la
+           pantalla de unirse marca G.activo, pero si la sesión sigue
+           válida hay que reingresar igual). Un dispositivo ADMIN no: se
+           queda en su panel y ahí aparece "VOLVER A LA PARTIDA". */
+        if (d && d.ok && !esAdmin()) reanudar();
       })
       .catch(() => borrarSesion());
   })();
