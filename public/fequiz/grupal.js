@@ -554,12 +554,14 @@
         <button data-modo="apocalipsis" class="${modo === 'apocalipsis' ? 'activo' : ''}">Apocalipsis</button>
       </div>
       <div class="grilla-juegos">${tarjetas}</div>
-      <button id="g-mixto" class="btn-grande amarillo" style="margin-top:14px">MODO MIXTO · ${PREG_MIXTO} AL AZAR</button>`;
+      <button id="g-mixto" class="btn-grande amarillo" style="margin-top:14px">MODO MIXTO · ${PREG_MIXTO} AL AZAR</button>
+      <button id="g-recuperar-2" class="btn-grande hueco" style="margin-top:12px">RECUPERAR PARTIDA · TENGO EL CÓDIGO</button>`;
     P.querySelectorAll('.pestanas button').forEach(b =>
       b.addEventListener('click', () => { sonidos.tap(); G.modoSel = b.dataset.modo; vistaDirigir(); }));
     P.querySelectorAll('.tarjeta-juego').forEach(b =>
       b.addEventListener('click', () => crearPartida(modo, Number(b.dataset.id))));
     $('#g-mixto').addEventListener('click', () => crearPartida(modo, 'mixto'));
+    $('#g-recuperar-2').addEventListener('click', () => entrarGrupal('recuperar'));
   }
 
   async function crearPartida(modo, juegoId) {
@@ -590,6 +592,43 @@
         <button class="btn-grande" id="g-retry">REINTENTAR</button>`;
       $('#g-retry').addEventListener('click', vistaDirigir);
     }
+  }
+
+  /* --- anfitrión: recuperar una partida que ya existe, con su código ---
+     Sirve cuando el anfitrión cambió de dispositivo, borró los datos del
+     navegador o se cerró la página: escribe el código de la partida y el
+     servidor le devuelve la clave para volver a dirigirla. La partida no
+     se reinicia: los jugadores y sus puntos siguen donde estaban. */
+  function vistaRecuperar() {
+    G.rol = 'anfitrion';
+    P.innerHTML = `
+      <h2 class="tit-seccion">Recuperar partida</h2>
+      <p class="sub-seccion">Escribí el código de la partida y volvés a dirigirla con todos sus puntos</p>
+      <input id="g-rec-pin" class="apodo pin-input" inputmode="numeric" maxlength="6"
+        placeholder="······" autocomplete="off" autocapitalize="off">
+      <p class="g-error oculto" id="g-rec-err"></p>
+      <button id="g-rec-ir" class="btn-grande verde" style="margin-top:12px">RECUPERAR</button>`;
+    const pin = $('#g-rec-pin'), err = $('#g-rec-err');
+    pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g, '').slice(0, 6); });
+    function ir() {
+      if (pin.value.length !== 6) { err.textContent = 'El código tiene 6 números'; err.classList.remove('oculto'); return; }
+      err.classList.add('oculto');
+      sonidos.tap();
+      api('/recuperar', { pin: pin.value }).then(d => {
+        G.rol = 'anfitrion'; G.pin = d.pin; G.token = d.token;
+        G.clave = ''; G.podioHecho = false; G.enviadaIdx = -1;
+        guardarSesion();
+        headerVolver(true);
+        arrancarSondeo();
+      }).catch(e2 => {
+        err.textContent = e2.codigo === 'no-pin' ? 'Ese código no existe o la partida ya terminó.'
+          : 'Sin conexión. Probá de nuevo.';
+        err.classList.remove('oculto');
+      });
+    }
+    $('#g-rec-ir').addEventListener('click', ir);
+    pin.addEventListener('keydown', ev => { if (ev.key === 'Enter') ir(); });
+    pin.focus();
   }
 
   /* --- jugador: entrar con pin (acepta PIN precargado del enlace de invitación) --- */
@@ -674,10 +713,12 @@
       <div class="grupal-btns">
         <button id="g-dirigir" class="btn-grande"><span class="g-mini">ANFITRIÓN</span>DIRIGIR PARTIDA</button>
         <button id="g-unirse" class="btn-grande amarillo"><span class="g-mini">JUGADORES</span>UNIRSE CON PIN</button>
-      </div>`;
+      </div>
+      <button id="g-recuperar" class="btn-grande hueco" style="margin-top:10px">RECUPERAR PARTIDA · TENGO EL CÓDIGO</button>`;
     stats.after(sec);
     $('#g-dirigir').addEventListener('click', entrarGrupal.bind(null, 'dirigir'));
     $('#g-unirse').addEventListener('click', entrarGrupal.bind(null, 'unirse'));
+    $('#g-recuperar').addEventListener('click', entrarGrupal.bind(null, 'recuperar'));
     const s = leerSesion();
     if (s && s.pin && !$('#g-reanudar')) {
       api('/estado?pin=' + encodeURIComponent(s.pin) + '&token=' + encodeURIComponent(s.token))
@@ -699,6 +740,7 @@
     sonidos.tap();
     G.activo = true;
     if (que === 'dirigir') { G.rol = 'anfitrion'; headerVolver(true); vistaDirigir(); }
+    else if (que === 'recuperar') { G.rol = 'anfitrion'; headerVolver(true); vistaRecuperar(); }
     else vistaUnirse();
   }
 

@@ -287,6 +287,19 @@ module.exports = function instalarFeQuizGrupal(app) {
     res.json({ ok: true });
   });
 
+  /* ---------- POST /api/fequiz/recuperar (anfitrión toma el control con el código) ----------
+     Si el anfitrión perdió la clave (cambió de dispositivo, borró los datos,
+     se cerró el navegador), puede volver a dirigir la partida escribiendo el
+     código de la sala: el servidor le devuelve la clave de anfitrión. La
+     partida NO se reinicia: todos los jugadores y puntos siguen igual. */
+  app.post("/api/fequiz/recuperar", (req, res) => {
+    barrer();
+    const p = PARTIDAS.get(String(req.body && req.body.pin || ""));
+    if (!p) return res.status(404).json({ ok: false, error: "no-pin" });
+    p.actividad = Date.now();
+    res.json({ ok: true, pin: p.pin, token: p.token, titulo: p.titulo, icono: p.icono });
+  });
+
   /* ---------- POST /api/fequiz/cerrar (anfitrión) ---------- */
   app.post("/api/fequiz/cerrar", (req, res) => {
     const p = buscarPartida(req, res); if (!p) return;
@@ -318,5 +331,5 @@ module.exports = function instalarFeQuizGrupal(app) {
     res.json(payloadEstado(p, j));
   });
 
-  console.log("FeQuiz · MODO GRUPAL listo: /api/fequiz (crear, unirse, arrancar, responder, siguiente, revancha, cerrar, estado)");
+  console.log("FeQuiz · MODO GRUPAL listo: /api/fequiz (crear, unirse, arrancar, responder, siguiente, revancha, recuperar, cerrar, estado)");
 };
