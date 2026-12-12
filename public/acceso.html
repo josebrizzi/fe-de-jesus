@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#46178F">
+<title>Fe de Jesús · Jugar</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #46178F 0%, #2C0E63 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1rem, 4vw, 2.5rem);
+    text-align: center;
+  }
+  .tarjeta {
+    width: 100%;
+    max-width: 30rem;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(.7rem, 2.5vw, 1rem);
+  }
+  h1 {
+    font-size: clamp(1.9rem, 8vw, 2.8rem);
+    letter-spacing: .02em;
+    line-height: 1.1;
+  }
+  h1 .fequiz { color: #FFD34D; }
+  .sub {
+    font-size: clamp(.95rem, 3.5vw, 1.1rem);
+    opacity: .85;
+    margin-bottom: clamp(.4rem, 2vw, 1rem);
+  }
+  .boton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    width: 100%;
+    min-height: clamp(3.6rem, 12vw, 4.4rem);
+    padding: 1rem 1.2rem;
+    border-radius: 10px;
+    font-size: clamp(1.05rem, 4.5vw, 1.35rem);
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-decoration: none;
+    color: #fff;
+    box-shadow: 0 4px 0 rgba(0,0,0,.35);
+    transition: transform .06s ease, filter .15s ease;
+  }
+  .boton:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+  .boton:focus-visible { outline: 3px solid #FFD34D; outline-offset: 3px; }
+  .jugar      { background: #26890C; }
+  .proyectar  { background: #1368CE; }
+  .leer       { background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.55); box-shadow: none; }
+  .leer:active { transform: translateY(1px); }
+  .aviso-pin {
+    background: rgba(0,0,0,.28);
+    border-radius: 10px;
+    padding: .7rem .9rem;
+    font-size: clamp(.85rem, 3.4vw, 1rem);
+    line-height: 1.45;
+  }
+  .aviso-pin b { color: #FFD34D; }
+  .guia {
+    margin-top: clamp(.6rem, 2.5vw, 1.2rem);
+    background: rgba(0,0,0,.22);
+    border-radius: 12px;
+    padding: clamp(.8rem, 3vw, 1.1rem) clamp(.9rem, 3.5vw, 1.2rem);
+    text-align: left;
+  }
+  .guia h2 {
+    font-size: clamp(.95rem, 3.8vw, 1.1rem);
+    margin-bottom: .5rem;
+    color: #FFD34D;
+  }
+  .guia ol { padding-left: 1.3rem; }
+  .guia li {
+    font-size: clamp(.85rem, 3.4vw, .98rem);
+    line-height: 1.55;
+    margin-bottom: .35rem;
+    opacity: .95;
+  }
+  .pie {
+    margin-top: clamp(.9rem, 3vw, 1.4rem);
+    font-size: clamp(.72rem, 2.8vw, .82rem);
+    opacity: .6;
+  }
+  .admin-link {
+    margin-top: .3rem;
+    font-size: clamp(.72rem, 2.8vw, .82rem);
+    color: #fff;
+    opacity: .55;
+    text-decoration: underline;
+  }
+  .admin-link:hover, .admin-link:focus-visible { opacity: .9; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tarjeta > * { animation: entra .35s ease both; }
+    .tarjeta > *:nth-child(2) { animation-delay: .05s; }
+    .tarjeta > *:nth-child(3) { animation-delay: .1s; }
+    .tarjeta > *:nth-child(4) { animation-delay: .15s; }
+    .tarjeta > *:nth-child(5) { animation-delay: .2s; }
+    .tarjeta > *:nth-child(6) { animation-delay: .25s; }
+    @keyframes entra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+</head>
+<body>
+  <div class="tarjeta">
+    <h1><span class="fequiz">FEQUIZ</span> · <span style="white-space:nowrap">Fe de Jesús</span></h1>
+    <p class="sub">Preguntas y respuestas de los 20 estudios y las 18 lecciones del Apocalipsis</p>
+
+    <a class="boton jugar" id="btn-jugar" href="./fequiz/">🎮&nbsp; JUGAR AHORA</a>
+    <a class="boton proyectar" id="btn-proyectar" href="./fequiz/proyeccion.html">📺&nbsp; PROYECTAR EN LA IGLESIA</a>
+    <a class="boton leer" href="./fe-de-jesus/">📖&nbsp; Leer los estudios</a>
+
+    <div class="aviso-pin" id="aviso-pin" hidden>
+      Código <b id="txt-pin"></b> cargado: tocá <b>JUGAR AHORA</b> y entrás directo a la partida.
+    </div>
+
+    <div class="guia">
+      <h2>¿Cómo se juega en la iglesia?</h2>
+      <ol>
+        <li><b>Vos (anfitrión):</b> abrís <b>Panel del administrador</b> (abajo) → <b>DIRIGIR PARTIDA</b> → elegís el estudio → se crea el código de 6 números.</li>
+        <li>En la notebook del proyector: <b>PROYECTAR EN LA IGLESIA</b> y escribí ese código. Los puntos se ven en la pantalla grande.</li>
+        <li>Los demás: <b>JUGAR AHORA</b> → escriben el código + su apodo → <b>ENTRAR</b>. Esa pantalla es lo único que ven.</li>
+      </ol>
+    </div>
+
+    <p class="pie">Funciona sin conexión · fe-de-jesus.onrender.com</p>
+    <a class="admin-link" href="./fequiz/?admin=1">Panel del administrador</a>
+  </div>
+
+<script>
+  /* Si la página se abre con un código de partida (?pin=123456 o #pin=123456),
+     el botón JUGAR lleva directo a la partida con ese código. */
+  (function () {
+    var pin = '';
+    try { pin = new URLSearchParams(location.search).get('pin') || ''; } catch (e) {}
+    if (!pin && location.hash.indexOf('pin=') > -1) {
+      try { pin = new URLSearchParams(location.hash.slice(1)).get('pin') || ''; } catch (e) {}
+    }
+    pin = String(pin).replace(/\D/g, '').slice(0, 6);
+    if (pin.length !== 6) return;
+    document.getElementById('btn-jugar').href = './fequiz/?pin=' + pin;
+    document.getElementById('txt-pin').textContent = pin;
+    document.getElementById('aviso-pin').hidden = false;
+  })();
+</script>
+</body>
+</html>
