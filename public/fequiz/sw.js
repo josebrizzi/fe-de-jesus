@@ -1,5 +1,5 @@
 /* FeQuiz — service worker: precarga todo el juego para funcionar sin conexión */
-const CACHE = 'fequiz-v11';
+const CACHE = 'fequiz-v13';
 const NUCLEO = [
   './',
   './index.html',

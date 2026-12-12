@@ -327,6 +327,7 @@ body {
   var SON_ON = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7M18.8 6.2a8.6 8.6 0 0 1 0 11.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
   var SON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#fff"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var SND = { ctx: null, on: true, intervalo: 0 };
+  window.__FEQUIZ_SND = SND;   /* gancho de diagnóstico (consola del navegador) */
 
   function sndCtx() {
     if (!SND.ctx) {
@@ -361,21 +362,57 @@ body {
     o.start(t); o.stop(t + dur + 0.08);
   }
 
-  /* Sonido de platillos / subidas: ruido blanco con caída (sin archivos) */
-  function ruido(dur, vol, cuando) {
+  /* Estallido de ruido blanco con caída: base de crash, caja, platillos
+     y aplausos (todo generado por código, sin archivos) */
+  function estallido(dur, vol, cuando, caida) {
     if (!suena()) return;
     var c = SND.ctx;
     var t = c.currentTime + (cuando || 0);
     var n = Math.max(1, Math.floor(c.sampleRate * dur));
     var buf = c.createBuffer(1, n, c.sampleRate);
     var data = buf.getChannelData(0);
-    for (var i = 0; i < n; i++) { data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 1.6); }
+    var cae = caida || 1.6;
+    for (var i = 0; i < n; i++) { data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, cae); }
     var src = c.createBufferSource(); src.buffer = buf;
     var g = c.createGain();
     g.gain.setValueAtTime(vol, t);
     try { g.gain.exponentialRampToValueAtTime(0.0001, t + dur); } catch (e) {}
     src.connect(g); g.connect(c.destination);
     src.start(t); src.stop(t + dur + 0.05);
+  }
+  function ruido(dur, vol, cuando) { estallido(dur, vol, cuando, 1.6); }
+  /* bombo: golpe grave que cae rápido (el corazón de la música épica) */
+  function bombo(vol, cuando) {
+    tono(170, .16, 'sine', vol || .45, cuando || 0, 42);
+    tono(58, .12, 'triangle', (vol || .45) * .5, cuando || 0);
+  }
+
+  /* caja del tambor: chasquido con cuerpo */
+  function caja(vol, cuando) {
+    estallido(.09, vol || .16, cuando, 2.2);
+    tono(196, .06, 'triangle', (vol || .16) * .6, cuando || 0);
+  }
+  /* platillo corto (hi-hat) */
+  function hat(vol, cuando) { estallido(.03, vol || .028, cuando, 1.2); }
+  /* aplausos: lluvia de palmadas (ráfagas cortas de ruido encadenadas) */
+  function aplausos(dur, cuando, vol) {
+    var t = 0, fin = dur || 2.5, t0 = cuando || 0;
+    while (t < fin) {
+      estallido(.035 + Math.random() * .05, (vol || .05) * (.5 + Math.random() * .5), t0 + t, 2.6);
+      t += .04 + Math.random() * .09;
+    }
+  }
+  /* tambor rodillo: suspenso que acelera (antes de revelar la correcta) */
+  function tamborRodillo(dur, cuando) {
+    var t = 0, paso = .11, t0 = cuando || 0;
+    while (t < dur) {
+      caja(.05 + (t / dur) * .1, t0 + t);
+      t += paso; paso = Math.max(.05, paso - .004);
+    }
+  }
+  /* acorde: varias notas juntas (golpes de bronces y colchones) */
+  function acorde(notas, dur, vol, cuando, tipo) {
+    for (var i = 0; i < notas.length; i++) tono(notas[i], dur, tipo || 'sine', vol, (cuando || 0) + i * .012);
   }
 
   /* música de la sala: loop largo y continuo (2 compases) con base,
@@ -406,45 +443,136 @@ body {
 
   function sndTic() { tono(1244.5, .07, 'square', .12); }
   function sndYa() { tono(523.25, .3, 'square', .18, 0, 1046.5); ruido(.35, .07, 0); }
+  /* fin del tiempo en la pregunta: la música frena y suena el sting */
+  function sndFin() {
+    if (!suena()) return;
+    bombo(.5, 0);
+    ruido(.4, .12, 0);
+    tono(392, .35, 'sawtooth', .11, .1, 261.63);
+    tono(261.63, .6, 'sawtooth', .11, .4, 174.61);
+  }
+  /* transición al avanzar (botón SIGUIENTE): golpe + barrido */
+  function sndTransicion() {
+    if (!suena()) return;
+    bombo(.45, 0);
+    ruido(.45, .12, 0);
+    tono(330, .4, 'triangle', .06, 0, 990);
+  }
 
-  /* PREGUNTA: golpe épico + latido de tensión CONTINUO mientras dura */
+  /* ================== PREGUNTA: MÚSICA ÉPICA CONTINUA ==================
+     Banda sonora de cine generada por código: bombo marcial, caja, bajo
+     que empuja en Re menor y stabs de bronces. A medida que el timer baja
+     entran capas nuevas (platillos, melodía, doble bombo) → la tensión
+     crece sola hasta los últimos segundos. */
+  var P_BAJO = [73.42, 0, 73.42, 0, 73.42, 0, 73.42, 0, 73.42, 0, 87.31, 0, 65.41, 0, 58.27, 0,
+                73.42, 0, 73.42, 0, 73.42, 0, 73.42, 0, 58.27, 0, 65.41, 0, 73.42, 0, 87.31, 0];
+  var P_MEL = [293.66, 0, 349.23, 0, 293.66, 0, 311.13, 0, 293.66, 0, 392, 0, 311.13, 0, 293.66, 0,
+               293.66, 0, 349.23, 0, 466.16, 0, 440, 0, 392, 0, 349.23, 0, 311.13, 0, 293.66, 0];
+  var P_PASO = 0.107;                       /* semicorchea a 140 bpm */
+  function loopPregunta() {
+    var in2 = SND.intens || 0;              /* 0 = recién arranca, 1 = sin tiempo */
+    for (var c2 = 0; c2 < 2; c2++) {        /* 2 compases por pasada */
+      var b = c2 * 16 * P_PASO;
+      for (var i = 0; i < 16; i++) {
+        var t = b + i * P_PASO, s = c2 * 16 + i;
+        if (s % 4 === 0) bombo(.4, t);                        /* bombo marcial */
+        if (in2 > .62 && s % 8 === 6) bombo(.28, t);          /* doble bombo al apurar */
+        if (s === 4 || s === 12 || s === 28) caja(.16, t);    /* golpe de caja */
+        if (in2 > .3 && s % 2 === 0) hat(.028, t);            /* platillos cuando sube */
+        if (in2 > .78 && s % 2 === 1) hat(.02, t);
+        if (P_BAJO[s]) { tono(P_BAJO[s], P_PASO * 1.8, 'sawtooth', .12, t);
+                         tono(P_BAJO[s] * 2, P_PASO * 1.6, 'triangle', .05, t); }
+        if (in2 > .45 && P_MEL[s]) tono(P_MEL[s], P_PASO * 1.7, 'triangle', .045, t);
+        if (s === 0 || s === 16) acorde([146.83, 174.61, 220], .3, .05, t, 'sawtooth');
+        if (in2 > .55 && (s === 8 || s === 24)) acorde([146.83, 174.61, 220], .25, .04, t, 'sawtooth');
+      }
+    }
+  }
   function sndPregunta() {
     sndPararLobby();
-    if (!suena()) return;
-    tono(130, .5, 'sine', .5, 0, 38);            /* bombo profundo */
-    ruido(.55, .16, 0);                           /* crash */
-    tono(73.42, .95, 'sawtooth', .1, .02);        /* D2 grave sostenido */
+    G.ultSeg = -1; SND.intens = 0;
+    /* golpe épico de arranque: crash + bombo profundo + pedal grave */
+    bombo(.5, 0);
+    ruido(.55, .13, 0);
+    tono(73.42, .95, 'sawtooth', .1, .02);
     tono(146.83, .95, 'sawtooth', .07, .02);
-    tono(220, .8, 'triangle', .08, .25);
-    tono(587.33, .6, 'triangle', .05, .55, 1174); /* subida tensa */
-    var paso = 0;
-    SND.intervalo = setInterval(function () {     /* corazón: bum-bum… */
+    tono(587.33, .6, 'triangle', .05, .55, 1174);   /* subida tensa */
+    if (!suena()) return;
+    loopPregunta();                                  /* primera pasada ya */
+    if (SND.intervalo) clearInterval(SND.intervalo);
+    SND.intervalo = setInterval(function () {
       if (!SND.on || !suena()) return;
-      tono(73.42, .3, 'sawtooth', .1, 0);
-      tono(73.42, .25, 'sawtooth', .08, .35);
-      tono(2600, .04, 'square', .018, .7);
-      if (paso % 4 === 3) { tono(196, .2, 'sine', .12, 1.05, 120); ruido(.25, .05, 1.05); }
-      paso++;
-    }, 1400);
+      loopPregunta();
+    }, 32 * P_PASO * 1000);                          /* loop continuo de 2 compases */
   }
 
-  /* REVELACIÓN: subida + acorde triunfal largo (tiempo de explicar) */
+  /* ================== REVELACIÓN: SECUENCIA DE RESULTADOS ==================
+     1) whoosh de entrada → 2) tambor de suspenso → 3) GOLPE cuando se
+     marca la correcta → 4) fanfarria si alguien acertó (o "womp" gracioso
+     si nadie) → 5) aplausos → 6) colchón suave en loop mientras el
+     anfitrión explica, para que la espera no quede vacía. */
+  var R_PADC = [[146.83, 220, 293.66, 349.23], [116.54, 174.61, 233.08, 293.66]]; /* Dm / Bb */
+  function loopRevela() {
+    var pas = SND.paso2 || 0; SND.paso2 = pas + 1;
+    acorde(R_PADC[pas % 2], 3.1, .035, 0, 'sine');   /* colchón de acordes */
+    tono(73.42, .5, 'triangle', .06, 0);             /* pulso de bajo suave */
+    tono(87.31, .4, 'triangle', .04, 1.7);
+    tono(1174.66, .5, 'sine', .02, .9);              /* brillos ocasionales */
+    tono(1567.98, .6, 'sine', .015, 2.4);
+    if (pas % 4 === 2) aplausos(1.2, .4, .03);       /* palmaditas de fondo */
+  }
   function sndRevela() {
     sndPararLobby();
+    G.ultSeg = -1; SND.paso2 = 0;
     if (!suena()) return;
-    ruido(.7, .1, 0);
-    tono(300, .7, 'triangle', .06, 0, 900);
-    tono(523.25, .14, 'triangle', .18, .35);
-    tono(659.25, .14, 'triangle', .18, .45);
-    tono(783.99, .14, 'triangle', .18, .55);
-    tono(1046.5, 1.1, 'triangle', .2, .68);
-    tono(1318.5, 1.1, 'triangle', .12, .68);
-    tono(1567.98, 1.0, 'sine', .08, .72);
-    tono(261.63, 1.1, 'triangle', .1, .68);
-    tono(2093, .3, 'sine', .05, 1.15);
+    /* 1) whoosh de entrada */
+    ruido(.5, .12, 0);
+    tono(220, .5, 'triangle', .05, 0, 880);
+    /* 2) tambor rodillo: suspenso mientras aparecen los conteos */
+    tamborRodillo(1.3, .18);
+    /* 3) GOLPE: se marca la respuesta correcta */
+    bombo(.5, 1.6);
+    ruido(.35, .14, 1.6);
+    acorde([146.83, 174.61, 220], .8, .09, 1.62, 'sawtooth');
+    /* 4) premio si alguien acertó, "womp" gracioso si nadie */
+    var q = (G.ult && G.ult.revelacion) || {};
+    var acerto = !!(q.conteos && q.conteos[q.correctaIdx] > 0);
+    if (acerto) {
+      tono(523.25, .14, 'triangle', .16, 2.0);
+      tono(659.25, .14, 'triangle', .16, 2.12);
+      tono(783.99, .14, 'triangle', .16, 2.24);
+      tono(1046.5, .9, 'triangle', .18, 2.38);
+      tono(1318.5, .9, 'triangle', .1, 2.38);
+    } else {
+      tono(392, .4, 'sawtooth', .1, 2.0, 277.18);
+      tono(277.18, .7, 'sawtooth', .1, 2.35, 185);
+    }
+    /* 5) aplausos */
+    aplausos(2.8, 2.5, .055);
+    /* 6) colchón continuo (loop) para explicar con música de fondo */
+    if (SND.intervalo) clearInterval(SND.intervalo);
+    loopRevela();
+    SND.intervalo = setInterval(function () {
+      if (!SND.on || !suena()) return;
+      loopRevela();
+    }, 3600);
   }
 
-  /* PODIO: fanfarria épica de 4 compases con crash */
+  /* ================== PODIO: fanfarria + celebración continua ==================
+     La fanfarria de 4 compases suena al entrar, y detrás arranca un loop
+     de victoria con acordes, fanfarria corta y aplausos para que el cierre
+     se sienta lleno mientras el anfitrión felicita a los jugadores. */
+  function loopPodio() {
+    acorde([146.83, 220, 293.66], 3.8, .035, 0, 'sine');   /* colchón */
+    tono(73.42, .6, 'triangle', .06, 0);                    /* pulso */
+    tono(523.25, .16, 'sawtooth', .07, .3);                 /* fanfarria corta */
+    tono(659.25, .16, 'sawtooth', .07, .5);
+    tono(783.99, .3, 'sawtooth', .08, .7);
+    tono(1046.5, .5, 'triangle', .06, .95);
+    aplausos(2.6, 1.0, .045);                               /* aplausos */
+    tono(2093, .4, 'sine', .03, 1.9);                       /* brillos */
+    tono(1567.98, .5, 'sine', .025, 2.8);
+  }
   function sndFanfarria() {
     sndPararLobby();
     if (!suena()) return;
@@ -464,19 +592,42 @@ body {
     tono(261.63, 1.5, 'triangle', .1, 1.85);
     ruido(.9, .1, 1.85);
     tono(2093, .5, 'sine', .05, 2.4);
+    if (SND.intervalo) clearInterval(SND.intervalo);
+    setTimeout(function () { if (SND.intervalo && SND.on && suena()) loopPodio(); }, 2700);
+    SND.intervalo = setInterval(function () {
+      if (!SND.on || !suena()) return;
+      loopPodio();
+    }, 4600);
   }
 
   function sndPinta() {
     var b = document.getElementById('btn-son');
     if (b) b.innerHTML = SND.on ? SON_ON : SON_OFF;
   }
+  /* Enciende la música que corresponde a la pantalla actual (si no hay
+     un loop ya sonando). Se usa al despertar el audio y al activar el
+     botón de sonido a mitad de la partida. */
+  function sndSincro() {
+    if (!SND.on || SND.intervalo || !G.ult) return;
+    var e = G.ult.estado;
+    if (e === 'lobby') sndLobby();
+    else if (e === 'pregunta') sndPregunta();
+    else if (e === 'revelacion') sndRevela();
+    else if (e === 'podio') sndFanfarria();
+  }
   /* El navegador solo deja sonar después de que alguien toca la página:
-     la primera tecla o clic "despierta" el audio y arranca la música si
-     estamos en la sala de espera. */
+     la primera tecla o clic "despierta" el audio y arranca la música de
+     la pantalla donde estemos (espera, pregunta, resultados o podio). */
   function sndDespertar() {
     if (!SND.on) return;
     var c = sndCtx();
-    if (c && c.state === 'running' && !SND.intervalo && G.ult && G.ult.estado === 'lobby') sndLobby();
+    if (!c) return;
+    if (c.state === 'running') { sndSincro(); return; }
+    /* el resume es asíncrono: cuando termine, arranca la música de la
+       pantalla actual (esto pasa sobre todo tras refrescar la página) */
+    var r = null;
+    try { r = c.resume && c.resume(); } catch (e) {}
+    if (r && r.then) r.then(function () { sndSincro(); }, function () {});
   }
 
   /* el chip "PIN —" del mensaje inicial puede ya no estar en el DOM
@@ -648,6 +799,15 @@ body {
             num.classList.toggle('apurado', seg <= 10 && seg > 5);
             num.classList.toggle('critico', seg <= 5);
           }
+          /* tensión de la música épica: crece conforme baja el timer;
+             los últimos 5 segundos tican y al llegar a 0 frena la música
+             con un sting dramático (quedan listos para la revelación) */
+          SND.intens = Math.min(1, Math.max(0, 1 - rest / (d.segs * 1000)));
+          if (seg !== G.ultSeg) {
+            G.ultSeg = seg;
+            if (seg > 0 && seg <= 5) tono(880, .07, 'square', .1);
+            if (seg === 0) { sndPararLobby(); sndFin(); }
+          }
         }
       } else if (d.estado === 'cuenta') {
         var n = document.getElementById('ct-num');
@@ -783,7 +943,7 @@ body {
       if (ba.disabled) return;
       ba.disabled = true;
       ba.textContent = 'UN MOMENTO…';
-      sndTic();
+      sndTransicion();
       mandar('siguiente');
     });
   }
@@ -864,7 +1024,7 @@ body {
     try { localStorage.setItem('fequiz_son', SND.on ? '1' : '0'); } catch (e) {}
     sndPinta();
     if (!SND.on) { sndPararLobby(); }
-    else { sndCtx(); if (G.ult && G.ult.estado === 'lobby' && !SND.intervalo) sndLobby(); }
+    else { sndCtx(); sndSincro(); }
   });
   document.addEventListener('click', sndDespertar, false);
   document.addEventListener('keydown', sndDespertar, false);
