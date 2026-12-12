@@ -276,7 +276,7 @@
         <div class="pin-rotulo">CÓDIGO DE LA PARTIDA</div>
         <div class="pin-numero">${esc(String(d.pin).slice(0, 3))} ${esc(String(d.pin).slice(3))}</div>
       </div>
-      <div class="pin-como">Entran desde su celular en<br><b>${esc(url)}</b> → «UNIRSE CON PIN»</div>
+      <div class="pin-como">Entran desde su celular en<br><b>${esc(url)}</b> · código + apodo y ENTRAR</div>
       <div class="lobby-cuenta"><b>${d.activos}</b> ${d.activos === 1 ? 'esperando' : 'esperando'}</div>
       ${d.activos ? `<div class="chips-jugadores">${chips}</div>`
                   : `<p class="sub-seccion">Todavía no entró nadie…</p>`}
@@ -638,8 +638,28 @@
   }
 
   /* ---------- sección en el inicio ---------- */
+  /* Modo administrador: con ?admin=1 (o #admin=1) el dispositivo queda
+     marcado y ve TODAS las opciones. Todos los demás (invitados) entran
+     por defecto a la pantalla de unirse con PIN y no ven nada más. */
+  function esAdmin() {
+    try {
+      if (location.search.indexOf('admin=1') > -1 || location.hash.indexOf('admin=1') > -1) {
+        localStorage.setItem('fequiz_admin', '1');
+        return true;
+      }
+      if (location.search.indexOf('admin=0') > -1 || location.hash.indexOf('admin=0') > -1) {
+        localStorage.removeItem('fequiz_admin');
+        return false;
+      }
+      return localStorage.getItem('fequiz_admin') === '1';
+    } catch (e) { return true; }   /* sin localStorage: comportamiento de siempre */
+  }
   function pintarHome() {
     if (!window.FEQUIZ_DATOS) return;
+    if (!esAdmin()) {              /* invitado: SOLO la pantalla de unirse */
+      if (!G.activo) { G.activo = true; vistaUnirse(); }
+      return;
+    }
     if (G.activo) return;   /* hay una vista grupal en curso (p. ej. entrar por enlace) */
     const vieja = $('#grupal-zona');
     if (vieja) vieja.remove();
@@ -722,7 +742,10 @@
     if (!s || !s.pin || s.rol !== 'jugador') return;   // el anfitrión vuelve con el botón del inicio
     api('/estado?pin=' + encodeURIComponent(s.pin) + '&token=' + encodeURIComponent(s.token))
       .then(d => {
-        if (d && d.ok && !G.activo) reanudar();
+        /* en modo invitado la pantalla de unirse marca G.activo, pero si la
+           sesión sigue válida hay que reingresar igual (el jugador reabre la
+           página y debe seguir en su partida, no en la pantalla de unirse) */
+        if (d && d.ok && (!G.activo || !esAdmin())) reanudar();
       })
       .catch(() => borrarSesion());
   })();
